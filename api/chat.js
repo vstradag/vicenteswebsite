@@ -2,6 +2,34 @@ import Groq from "groq-sdk";
 import { vicenteKnowledge } from "../src/data/vicenteKnowledge.js";
 import { publications, findRelevantPublications } from "../src/data/publications.js";
 
+const DEFAULT_MODEL = "openai/gpt-oss-120b";
+const FALLBACK_MODEL = "openai/gpt-oss-20b";
+const UNAVAILABLE_MESSAGE = "The AI assistant is temporarily unavailable. Please try again in a moment.";
+
+function providerErrorCode(err) {
+  return err?.error?.error?.code || err?.error?.code || err?.code;
+}
+
+// A retired model should not take the whole chat offline. Only retry model
+// availability errors; authentication, permissions and quota errors need attention.
+async function createCompletion(groq, options) {
+  const model = process.env.GROQ_MODEL?.trim() || DEFAULT_MODEL;
+  const fallback = process.env.GROQ_FALLBACK_MODEL?.trim() || FALLBACK_MODEL;
+  try {
+    return await groq.chat.completions.create({ ...options, model });
+  } catch (err) {
+    const code = providerErrorCode(err);
+    if (
+      model === fallback ||
+      !["model_not_found", "model_decommissioned"].includes(code)
+    ) {
+      throw err;
+    }
+    console.warn("Chat model unavailable; using fallback", { model, fallback, code });
+    return groq.chat.completions.create({ ...options, model: fallback });
+  }
+}
+
 /** Convert knowledge object to LLM-ready text. Extend when adding new modules. */
 function formatKnowledgeForPrompt(knowledge) {
   const lines = [];
@@ -120,15 +148,26 @@ export default async function handler(req, res) {
   try {
     const apiKey = process.env.GROQ_API_KEY;
     if (!apiKey) {
-      return res.status(500).json({ error: "GROQ_API_KEY is not set" });
+      console.error("Chat configuration error: GROQ_API_KEY is not set");
+      return res.status(503).json({ error: UNAVAILABLE_MESSAGE });
     }
 
     const { messages } = req.body ?? {};
 
-    if (!Array.isArray(messages) || messages.length === 0) {
+    if (
+      !Array.isArray(messages) ||
+      messages.length === 0 ||
+      messages.some((message) =>
+        !message ||
+        !["user", "assistant"].includes(message.role) ||
+        typeof message.content !== "string" ||
+        !message.content.trim()
+      ) ||
+      messages[messages.length - 1].role !== "user"
+    ) {
       return res
         .status(400)
-        .json({ error: "messages must be a non-empty array" });
+        .json({ error: "Please send a valid chat message." });
     }
 
     // I extract the latest user message because I use it to decide
@@ -160,29 +199,35 @@ Rules:
 - When discussing collaboration opportunities, ALWAYS include: (1) Vicente's email vicente.estrada.go@gmail.com, (2) the mailto link mailto:vicente.estrada.go@gmail.com?subject=Collaboration%20Proposal so visitors can click to open their email client with a proposal subject, and (3) LinkedIn https://www.linkedin.com/in/vicentesg/. Invite them to send a proposal.
 - Do not invent papers, DOIs, journals, affiliations, dates, or results.`;
 
-    const groq = new Groq({ apiKey });
+    const groq = new Groq({ apiKey, timeout: 20_000, maxRetries: 0 });
 
-    const completion = await groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
+    const completion = await createCompletion(groq, {
       messages: [
         {
           role: "system",
           content: systemPrompt,
         },
-        ...messages,
+        ...messages.map(({ role, content }) => ({ role, content })),
       ],
       temperature: 0.3,
     });
 
-    const reply =
-      completion.choices?.[0]?.message?.content?.trim() ||
-      "No response generated.";
+    const content = completion.choices?.[0]?.message?.content;
+    const reply = typeof content === "string" ? content.trim() : "";
+    if (!reply) {
+      console.error("Chat provider returned an empty response");
+      return res.status(502).json({ error: UNAVAILABLE_MESSAGE });
+    }
 
     return res.status(200).json({ reply });
   } catch (err) {
-    console.error("Chat error:", err);
-    return res.status(500).json({
-      error: err instanceof Error ? err.message : "Unknown server error",
+    // Keep diagnostics server-side without logging API keys or conversation text.
+    console.error("Chat request failed", { status: err?.status, code: providerErrorCode(err), name: err?.name });
+    const rateLimited = err?.status === 429;
+    return res.status(rateLimited ? 429 : 503).json({
+      error: rateLimited
+        ? "The AI assistant is busy. Please wait a moment and try again."
+        : UNAVAILABLE_MESSAGE,
     });
   }
 }

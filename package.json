@@ -9,6 +9,7 @@
     "api": "vercel dev",
     "dev:all": "concurrently \"npm run dev\" \"npm run api\"",
     "build": "vite build",
+    "test:chat": "node --test tests/chat.test.js",
     "preview": "vite preview"
   },
   "dependencies": {
