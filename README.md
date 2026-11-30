@@ -1,7 +1,7 @@
 # Vicente Estrada Gonzalez · personal website
 
-Live: **https://vicenteswebsite.vercel.app** · deploys automatically from the
-`lightweight` branch on Vercel.
+Live: **https://www.vicenteestrada.com** (also https://vicenteswebsite.vercel.app)
+· deploys automatically from the `lightweight` branch on Vercel.
 
 Behavioral and vision scientist: empirical aesthetics, eye tracking and applied
 AI. The site shows a portrait-first hero with live Google Scholar numbers, an
