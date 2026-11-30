@@ -5,9 +5,10 @@
 # PRODUCTION branch (the one Vercel deploys), so a change goes live within a
 # couple of minutes.
 #
-# It only fails (and emails you) when Scholar has been unreachable long enough
-# for the stored numbers to be older than 30 days. One-off Google blocks only
-# log a warning. Optional: add a SERPAPI_KEY repository secret as a fallback.
+# Google often shows GitHub's servers a CAPTCHA, so a single run failing to
+# read Scholar is normal and only logs a warning. The job fails (one email)
+# only on Mondays, and only after 30 days without a successful check. Add a
+# SERPAPI_KEY repository secret to make every run succeed.
 name: Update Scholar Stats
 
 on:
