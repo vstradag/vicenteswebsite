@@ -21,7 +21,11 @@ Location comes from the visitor's internet connection, so it is usually the
 right city but can be off (mobile networks, VPNs, company networks). Exact
 positions would need a permission prompt and are deliberately not collected.
 
-## One-time setup (about 3 minutes)
+## Setup
+
+Done on 30 Nov 2026: free Upstash database `vicenteswebsite-visits`
+(region iad1) connected to the project, and `VISITS_ADMIN_KEY` set for
+Production. To redo it on another project:
 
 1. **Storage.** Vercel → project *vicenteswebsite* → **Storage** → **Create** →
    **Upstash for Redis** (free tier: 10,000 commands/day) → connect it to the
@@ -31,7 +35,7 @@ positions would need a permission prompt and are deliberately not collected.
    `VISITS_ADMIN_KEY` with a long random value (for example the output of
    `openssl rand -base64 24`).
 3. **Redeploy** (Deployments → ⋯ → Redeploy) so the variables take effect.
-4. Open `https://vicenteswebsite.vercel.app/visits` and enter the key.
+4. Open `https://www.vicenteestrada.com/visits` and enter the key.
 
 Until step 1 is done, visits are still written to Vercel's runtime logs
 (Project → Logs, filter `visit`), but those are only kept for a short time.

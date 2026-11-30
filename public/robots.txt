@@ -3,4 +3,4 @@ Allow: /
 Disallow: /visits
 Disallow: /api/
 
-Sitemap: https://vicenteswebsite.vercel.app/sitemap.xml
+Sitemap: https://www.vicenteestrada.com/sitemap.xml
