@@ -11,6 +11,15 @@ import {
 } from "./utils/mouseUtils";
 import setAnimations from "./utils/animationUtils";
 import { setCharTimeline, killCharTimeline } from "../utils/GsapScroll";
+import { createEyeTrackingGlasses } from "./utils/glasses";
+import gazeParams from "../../data/gazeParams.json";
+
+/** Sample a fixation duration (ms) from the fitted real-data distribution. */
+function sampleFixationMs() {
+  const { mu, sigma } = gazeParams.fixationDurationMs.lognormal;
+  const g = Math.sqrt(-2 * Math.log(Math.max(Math.random(), 1e-9))) * Math.cos(2 * Math.PI * Math.random());
+  return Math.min(3000, Math.max(120, Math.exp(mu + sigma * g)));
+}
 
 /** Avoid a 0×0 canvas on mobile when layout has not run yet. */
 function readCharacterContainerSize(el: HTMLElement) {
@@ -62,6 +71,7 @@ const Scene = () => {
     let mixer: THREE.AnimationMixer | null = null;
     let character: THREE.Object3D | null = null;
     let startIntro: (() => void) | null = null;
+    let statusLight: THREE.MeshStandardMaterial | null = null;
     let introPlayed = false;
     let inView = isDesktop;
 
@@ -98,8 +108,15 @@ const Scene = () => {
         mixer = animations.mixer;
         startIntro = animations.startIntro;
         character = gltf.scene;
-        scene.add(character);
         headBone = character.getObjectByName("spine006") || null;
+        // Equip the eye-tracking glasses (built in bind-pose coordinates).
+        if (headBone) {
+          character.updateMatrixWorld(true);
+          const glasses = createEyeTrackingGlasses();
+          headBone.attach(glasses.group);
+          statusLight = glasses.statusMaterial;
+        }
+        scene.add(character);
         screenLight = character.getObjectByName("screenlight") || null;
         setCharTimeline(character, camera);
         window.addEventListener("resize", onResize);
@@ -121,13 +138,22 @@ const Scene = () => {
 
     let mouse = { x: 0, y: 0 };
     let interpolation = { x: 0.15, y: 0.25 };
+    // When the visitor stops moving the pointer, the character keeps looking
+    // around on its own: short head "fixations" timed with real fixation data.
+    let lastPointer = performance.now();
+    let nextLook = 0;
+    let idleTarget = { x: 0, y: 0 };
     let touchTimer: number | null = null;
     const landingDiv = document.getElementById("landingDiv");
 
-    const onMouseMove = (event: MouseEvent) =>
+    const onMouseMove = (event: MouseEvent) => {
+      lastPointer = performance.now();
       handleMouseMove(event, (x, y) => (mouse = { x, y }));
-    const onTouchMove = (e: TouchEvent) =>
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      lastPointer = performance.now();
       handleTouchMove(e, (x, y) => (mouse = { x, y }));
+    };
     const onTouchStart = () => {
       if (touchTimer !== null) window.clearTimeout(touchTimer);
       touchTimer = window.setTimeout(() => {
@@ -162,12 +188,24 @@ const Scene = () => {
         startIntro();
       }
       if (headBone) {
+        const now = performance.now();
+        let target = mouse;
+        let lerp = interpolation;
+        if (now - lastPointer > 2500) {
+          if (now > nextLook) {
+            idleTarget = { x: (Math.random() - 0.5) * 1.2, y: 0.05 + (Math.random() - 0.5) * 0.4 };
+            nextLook = now + sampleFixationMs() * 2.5;
+          }
+          target = idleTarget;
+          lerp = { x: 0.12, y: 0.12 };
+        }
+        if (statusLight) statusLight.emissiveIntensity = 1.4 + Math.sin(now / 260) * 1.1;
         handleHeadRotation(
           headBone,
-          mouse.x,
-          mouse.y,
-          interpolation.x,
-          interpolation.y,
+          target.x,
+          target.y,
+          lerp.x,
+          lerp.y,
           THREE.MathUtils.lerp,
           isInteractive()
         );

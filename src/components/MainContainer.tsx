@@ -7,6 +7,7 @@ import Landing from "./Landing";
 import Navbar from "./Navbar";
 import SocialIcons from "./SocialIcons";
 import WhatIDo from "./WhatIDo";
+import GazeLab from "./GazeLab";
 import Work from "./Work";
 import setSplitText from "./utils/splitText";
 import { initialFX } from "./utils/initialFX";
@@ -34,6 +35,7 @@ const MainContainer = ({ children }: PropsWithChildren) => {
         </Landing>
         <About />
         <WhatIDo />
+        <GazeLab />
         <Work />
         <Contact />
       </div>
