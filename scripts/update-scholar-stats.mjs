@@ -9,12 +9,19 @@
  *   1. The public Scholar profile page (no key needed).
  *   2. SerpApi, only when SERPAPI_KEY is set (free tier: 250 searches/month).
  *
+ * Google often answers cloud servers (GitHub Actions) with a CAPTCHA, so a
+ * run failing to fetch is normal; the daily schedule gets through on other
+ * days. The file therefore records two dates:
+ *   updatedAt  when the numbers last changed
+ *   checkedAt  when Scholar was last read successfully (refreshed at most
+ *              weekly when nothing changed, to avoid a commit every day)
+ *
  * Exit codes:
- *   0  stats refreshed, unchanged, or the fetch failed but the stored numbers
- *      are still recent (a warning is printed instead of failing the job, so a
- *      one-off Google block does not send an error email).
- *   1  every source failed AND the stored numbers are older than
- *      SCHOLAR_MAX_AGE_DAYS (default 30): something needs a human.
+ *   0  refreshed, unchanged, or the fetch failed but the last successful
+ *      check is recent (a warning only, so no error email).
+ *   1  every source failed, the last successful check is older than
+ *      SCHOLAR_MAX_AGE_DAYS (default 30) and today is Monday (UTC): at most
+ *      one email a week, and only when something needs a human.
  *
  * Zero dependencies: Node 18+ only.
  */
@@ -26,6 +33,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const AUTHOR_ID = process.env.SCHOLAR_AUTHOR_ID || "0YSmKi4AAAAJ";
 const OUTPUT = process.env.SCHOLAR_OUTPUT || path.join(ROOT, "src", "data", "scholar-stats.json");
 const MAX_AGE_DAYS = Number(process.env.SCHOLAR_MAX_AGE_DAYS || 30);
+const HEARTBEAT_DAYS = 7;
+const DAY_MS = 86_400_000;
 const DRY_RUN = process.argv.includes("--dry-run");
 
 const UA =
@@ -103,7 +112,7 @@ async function fromScholarPage() {
     } catch (err) {
       lastError = err;
       console.log(`Scholar page attempt ${attempt} failed: ${err.message}`);
-      if (attempt < 3) await sleep(attempt * 10_000);
+      if (attempt < 3) await sleep(attempt * Number(process.env.SCHOLAR_RETRY_MS ?? 10_000));
     }
   }
   throw lastError;
@@ -125,7 +134,7 @@ async function readCurrent() {
   }
 }
 
-async function main() {
+export async function main() {
   const current = await readCurrent();
   let fresh = null;
   const errors = [];
@@ -139,21 +148,25 @@ async function main() {
     }
   }
 
+  const lastCheck = current?.checkedAt || current?.updatedAt;
+  const daysSinceCheck = lastCheck ? (Date.now() - Date.parse(lastCheck)) / DAY_MS : Infinity;
+
   if (!fresh) {
-    const ageDays = current?.updatedAt ? (Date.now() - Date.parse(current.updatedAt)) / 86_400_000 : Infinity;
     const summary = `Could not refresh Scholar stats (${errors.join(" | ")}).`;
-    if (ageDays > MAX_AGE_DAYS) {
-      fail(`${summary} Stored numbers are ${Math.round(ageDays)} days old. Add a SERPAPI_KEY repository secret to make this reliable.`);
-      process.exit(1);
+    const isMonday = new Date().getUTCDay() === 1;
+    if (daysSinceCheck > MAX_AGE_DAYS && (isMonday || process.env.SCHOLAR_FAIL_ANY_DAY)) {
+      fail(`${summary} Last successful check was ${Math.round(daysSinceCheck)} days ago. Add a SERPAPI_KEY repository secret to make this reliable.`);
+      process.exitCode = 1;
+      return "failed";
     }
-    warn(`${summary} Keeping stored numbers (${Math.round(ageDays)} days old).`);
-    return;
+    warn(`${summary} Keeping stored numbers (last successful check ${Math.round(daysSinceCheck)} days ago).`);
+    return "kept";
   }
 
   // Guard against a parsing slip silently replacing good numbers with bad ones.
   if (current?.citations && fresh.citations < current.citations * 0.9) {
     warn(`Citations dropped from ${current.citations} to ${fresh.citations}; not writing. Check the profile manually.`);
-    return;
+    return "suspicious";
   }
 
   const changed =
@@ -163,24 +176,28 @@ async function main() {
     current.i10Index !== fresh.i10Index;
 
   console.log(`Scholar (${fresh.source}): ${fresh.citations} citations, h-index ${fresh.hIndex}, i10-index ${fresh.i10Index}`);
-  if (!changed) {
+  if (!changed && daysSinceCheck < HEARTBEAT_DAYS) {
     console.log("No change.");
-    return;
+    return "unchanged";
   }
 
+  const now = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
   const next = {
     citations: fresh.citations,
     hIndex: fresh.hIndex,
     i10Index: fresh.i10Index,
     source: fresh.source,
-    updatedAt: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
+    updatedAt: changed ? now : current.updatedAt,
+    checkedAt: now,
   };
+  if (!changed) console.log("No change in numbers; recording the weekly check date.");
   if (DRY_RUN) {
     console.log("Dry run, would write:", next);
-    return;
+    return "dry-run";
   }
   await writeFile(OUTPUT, JSON.stringify(next, null, 2) + "\n");
   console.log(`Wrote ${path.relative(ROOT, OUTPUT)}`);
+  return changed ? "updated" : "heartbeat";
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
