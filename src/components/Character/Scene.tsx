@@ -13,6 +13,7 @@ import setAnimations from "./utils/animationUtils";
 import { setCharTimeline, killCharTimeline } from "../utils/GsapScroll";
 import { createEyeTrackingGlasses } from "./utils/glasses";
 import gazeParams from "../../data/gazeParams.json";
+import { CHARACTER_FIRST_SHOW } from "../EyeTrackingExplainer";
 
 /** Sample a fixation duration (ms) from the fitted real-data distribution. */
 function sampleFixationMs() {
@@ -184,6 +185,8 @@ const Scene = () => {
       // First time the character comes on stage: lights up and say hello.
       if (!introPlayed && startIntro) {
         introPlayed = true;
+        // Let the explainer know the character (with its glasses) is on stage.
+        window.setTimeout(() => window.dispatchEvent(new Event(CHARACTER_FIRST_SHOW)), 900);
         light.turnOnLights();
         startIntro();
       }

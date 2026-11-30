@@ -5,6 +5,17 @@ what the scene camera of a pair of eye-tracking glasses records while someone
 looks at an artwork, and the 3D character wears the glasses and "looks
 around" with fixation timing taken from real data.
 
+## "How eye tracking works" explainer
+
+`src/components/EyeTrackingExplainer.tsx` plays a four-step animated
+explanation (infrared light → eye cameras → scene camera with fixations and
+saccades → what it reveals) the first time the 3D character appears in a
+visit (`sessionStorage`). Desktop: floating card bottom-left; phones and
+tablets: in the page right under the character. It pauses on hover or when
+scrolled away, can be skipped, and can be replayed from the "How does eye
+tracking work?" button. The 3D scene announces the moment with the
+`character:first-show` window event.
+
 ## What is real and what is simulated
 
 | Part | Source |
