@@ -8,6 +8,7 @@ import Navbar from "./Navbar";
 import SocialIcons from "./SocialIcons";
 import WhatIDo from "./WhatIDo";
 import GazeLab from "./GazeLab";
+import EyeTrackingExplainer from "./EyeTrackingExplainer";
 import Work from "./Work";
 import setSplitText from "./utils/splitText";
 import { initialFX } from "./utils/initialFX";
@@ -39,6 +40,7 @@ const MainContainer = ({ children }: PropsWithChildren) => {
         <Work />
         <Contact />
       </div>
+      <EyeTrackingExplainer />
       <ChatWidget />
     </div>
   );
