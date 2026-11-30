@@ -15,6 +15,7 @@ export let lenis: Lenis | null = null;
 const SECTIONS = [
   { id: "about", label: "About" },
   { id: "whatIDo", label: "What I do" },
+  { id: "eyelab", label: "Eye lab" },
   { id: "work", label: "Work" },
   { id: "contact", label: "Contact" },
 ];
@@ -112,7 +113,7 @@ const Navbar = () => {
 
         <nav aria-label="Main">
           <ul className="header-links">
-            {SECTIONS.slice(0, 3).map((s) => (
+            {SECTIONS.slice(0, 4).map((s) => (
               <li key={s.id}>
                 <a href={`#${s.id}`} onClick={(e) => onSectionClick(e, s.id)}>
                   <HoverLinks text={s.label.toUpperCase()} />

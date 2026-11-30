@@ -1,0 +1,388 @@
+.eyelab {
+  position: relative;
+  z-index: 12;
+  width: var(--cWidth);
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 120px 0 80px;
+  box-sizing: border-box;
+}
+
+.eyelab-head {
+  max-width: 760px;
+  margin-bottom: 36px;
+}
+
+.eyelab-kicker {
+  margin: 0 0 12px;
+  font-size: 13px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--accentColor);
+}
+
+.eyelab-head h2 {
+  margin: 0;
+  font-size: clamp(36px, 5vw, 72px);
+  line-height: 1;
+  font-weight: 600;
+}
+
+.eyelab-head h2 .eyelab-accent {
+  color: var(--accentColor);
+}
+
+.eyelab-intro {
+  margin: 18px 0 0;
+  font-size: 17px;
+  line-height: 1.6;
+  color: rgba(237, 247, 238, 0.82);
+}
+
+.eyelab-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr);
+  gap: 36px;
+  align-items: start;
+}
+
+/* ---------- The "scene camera" view ---------- */
+.eyelab-stage {
+  position: relative;
+  margin: 0;
+  /* Keep the exact image proportions (the overlay depends on it): as wide as
+     the column allows, but never taller than ~78% of the screen. */
+  width: min(100%, calc(78vh * var(--ar, 1)));
+  justify-self: center;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #000;
+  box-shadow:
+    0 0 0 1px rgba(97, 240, 139, 0.18),
+    0 30px 80px rgba(0, 0, 0, 0.55);
+}
+
+.eyelab-stage img,
+.eyelab-heat,
+.eyelab-path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.eyelab-stage img {
+  object-fit: cover;
+  user-select: none;
+}
+
+.eyelab-heat {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  mix-blend-mode: screen;
+}
+
+.eyelab-stage--heatmap .eyelab-heat {
+  opacity: 0.9;
+}
+
+.eyelab-stage--heatmap img {
+  filter: brightness(0.6) saturate(0.7);
+}
+
+.eyelab-path {
+  transition: opacity 0.3s ease;
+}
+
+.eyelab-stage--heatmap .eyelab-path {
+  opacity: 0;
+}
+
+.eyelab-path polyline {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.8));
+}
+
+.eyelab-fixations {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.eyelab-stage--heatmap .eyelab-fixations {
+  opacity: 0;
+}
+
+.eyelab-fix {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(97, 240, 139, 0.3);
+  border: 2px solid #61f08b;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+  color: #031006;
+  font: 700 11px/1 "Geist", sans-serif;
+  text-shadow: 0 0 2px rgba(255, 255, 255, 0.7);
+  animation: eyelabFixIn 0.25s ease-out both;
+}
+
+@keyframes eyelabFixIn {
+  from {
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+}
+
+/* Live gaze point, styled like an eye-tracker overlay */
+.eyelab-gaze {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  border: 3px solid #ff3b3b;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35), 0 0 18px rgba(255, 59, 59, 0.55);
+  pointer-events: none;
+  transition: transform 0.12s ease;
+}
+
+.eyelab-gaze::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: #ff3b3b;
+}
+
+.eyelab-gaze[data-state="sac"] {
+  transform: scale(0.6);
+}
+
+.eyelab-hud {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 10px;
+  display: flex;
+  justify-content: space-between;
+  font: 600 12px/1 "Geist", ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.95);
+  pointer-events: none;
+}
+
+.eyelab-hud > span {
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+  font-variant-numeric: tabular-nums;
+}
+
+.eyelab-rec {
+  color: #ff5a5a;
+  animation: eyelabRec 1.2s steps(2, jump-none) infinite;
+}
+
+.eyelab-rec.is-done {
+  color: rgba(255, 255, 255, 0.8);
+  animation: none;
+}
+
+@keyframes eyelabRec {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ---------- Controls ---------- */
+.eyelab-panel {
+  display: grid;
+  gap: 20px;
+}
+
+.eyelab-group {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.eyelab-thumb {
+  display: grid;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(237, 247, 238, 0.12);
+  background: rgba(255, 255, 255, 0.02);
+  color: rgba(237, 247, 238, 0.75);
+  font: 500 12px/1.3 "Geist", sans-serif;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.eyelab-thumb img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+}
+
+.eyelab-thumb.is-active,
+.eyelab-thumb:hover {
+  border-color: rgba(97, 240, 139, 0.6);
+  color: #edf7ee;
+}
+
+.eyelab-toggles {
+  display: grid;
+  gap: 10px;
+}
+
+.eyelab-seg {
+  display: flex;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(237, 247, 238, 0.12);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.eyelab-seg button {
+  flex: 1;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: rgba(237, 247, 238, 0.7);
+  font: 600 13px/1 "Geist", sans-serif;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.eyelab-seg button small {
+  font-weight: 500;
+  opacity: 0.7;
+  margin-left: 4px;
+}
+
+.eyelab-seg button[aria-pressed="true"] {
+  background: var(--accentColor);
+  color: #031006;
+}
+
+.eyelab-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 0;
+}
+
+.eyelab-stats div {
+  padding: 14px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(237, 247, 238, 0.1);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.eyelab-stats dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--accentColor);
+  font-variant-numeric: tabular-nums;
+}
+
+.eyelab-stats dt {
+  margin-top: 4px;
+  font-size: 12px;
+  color: rgba(237, 247, 238, 0.6);
+}
+
+.eyelab-replay {
+  justify-self: start;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(97, 240, 139, 0.45);
+  background: rgba(97, 240, 139, 0.08);
+  color: var(--accentColor);
+  font: 600 13px/1 "Geist", sans-serif;
+  cursor: pointer;
+}
+
+.eyelab-replay:hover {
+  background: rgba(97, 240, 139, 0.16);
+}
+
+.eyelab-caption {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(237, 247, 238, 0.85);
+}
+
+.eyelab-credit {
+  font-size: 12px;
+  color: rgba(237, 247, 238, 0.55);
+}
+
+.eyelab-caption a {
+  font-size: 13px;
+  color: var(--accentColor);
+}
+
+.eyelab-method {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: rgba(237, 247, 238, 0.5);
+}
+
+@media (max-width: 1024px) {
+  .eyelab {
+    padding: 72px 0 48px;
+  }
+  .eyelab-body {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .eyelab-stage {
+    width: min(100%, calc(70vh * var(--ar, 1)));
+  }
+}
+
+@media (max-width: 520px) {
+  .eyelab-intro {
+    font-size: 16px;
+  }
+  .eyelab-seg button {
+    padding: 9px 8px;
+    font-size: 12px;
+  }
+  .eyelab-stats dd {
+    font-size: 19px;
+  }
+  .eyelab-gaze {
+    width: 26px;
+    height: 26px;
+    margin: -13px 0 0 -13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eyelab-rec {
+    animation: none;
+  }
+}

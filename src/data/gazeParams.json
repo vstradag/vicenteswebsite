@@ -1,0 +1,35 @@
+{
+  "source": "Penn Center for Neuroaesthetics face-viewing eye-tracking study (Tobii Pro Lab fixation export)",
+  "participants": 24,
+  "recordings": 49,
+  "fixations": 43615,
+  "fixationDurationMs": {
+    "median": 266,
+    "mean": 378,
+    "p10": 133,
+    "p25": 183,
+    "p75": 416,
+    "p90": 733,
+    "lognormal": {
+      "mu": 5.653,
+      "sigma": 0.675
+    }
+  },
+  "saccadeAmplitude": {
+    "unit": "fraction of the viewed area's height",
+    "median": 0.261,
+    "p25": 0.146,
+    "p75": 0.402,
+    "p90": 0.58,
+    "lognormal": {
+      "mu": -1.451,
+      "sigma": 0.78
+    }
+  },
+  "saccadeDurationMs": {
+    "median": 34,
+    "p25": 17,
+    "p75": 50
+  },
+  "note": "Aggregate statistics only. No individual recordings are published. Recompute with scripts/gaze-params-from-tobii.mjs."
+}
