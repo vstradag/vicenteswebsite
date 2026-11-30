@@ -151,6 +151,10 @@ const Contact = () => {
             <h5>
               <MdCopyright /> {new Date().getFullYear()}
             </h5>
+            <p className="contact-privacy">
+              Privacy: this site counts visits anonymously (time, approximate city, device and referring
+              site). No cookies, and IP addresses are never stored.
+            </p>
           </div>
         </div>
       </div>

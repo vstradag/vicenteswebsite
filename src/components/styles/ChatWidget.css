@@ -6,6 +6,13 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.chat-fab-wrap.is-hidden {
+  opacity: 0;
+  transform: translateY(16px) scale(0.9);
+  pointer-events: none;
 }
 
 .chat-fab {
@@ -376,5 +383,15 @@
   .chat-teaser-label {
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+}
+/* Phones: keep the chat to a single round button so it never covers text */
+@media (max-width: 768px) {
+  .chat-teaser {
+    display: none;
+  }
+  .chat-fab-wrap {
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
   }
 }

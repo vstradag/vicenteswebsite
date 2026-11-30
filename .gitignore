@@ -58,3 +58,12 @@ HSR0015-Body-029-Scan-LOD0/
 
 # Optional local copy of the gaze piece (production uses external URL; folder is huge)
 public/superficial-tension/
+
+# TypeScript incremental build info
+*.tsbuildinfo
+
+# Separate portfolio rebuild (its own repository)
+Vicentes_Portfolio/
+
+# Local tooling
+.claude/

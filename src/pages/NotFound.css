@@ -1,0 +1,38 @@
+.notfound {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 2rem;
+  text-align: center;
+  color: #edf7ee;
+  background: radial-gradient(circle at 50% 40%, rgba(97, 240, 139, 0.12), transparent 55%), var(--backgroundColor);
+}
+.notfound-code {
+  margin: 0;
+  font-size: clamp(64px, 18vw, 160px);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accentColor);
+}
+.notfound h1 {
+  margin: 0;
+  font-size: clamp(22px, 5vw, 34px);
+  font-weight: 500;
+}
+.notfound p {
+  margin: 0;
+  color: rgba(237, 247, 238, 0.65);
+}
+.notfound-link {
+  margin-top: 1.4rem;
+  padding: 0.75rem 1.3rem;
+  border-radius: 999px;
+  border: 1px solid rgba(97, 240, 139, 0.45);
+  color: var(--accentColor);
+}
+.notfound-link:hover {
+  background: rgba(97, 240, 139, 0.12);
+}

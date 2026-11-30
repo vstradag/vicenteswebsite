@@ -132,3 +132,33 @@
     line-height: 1.62rem;
   }
 }
+
+/* Phones and tablets: comfortable reading, no justified rivers */
+@media only screen and (max-width: 1024px) {
+  .about-section {
+    padding: 56px 0 24px;
+  }
+  .about-me {
+    padding: 0;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .about-me h3 {
+    font-size: 13px;
+    letter-spacing: 6px;
+    margin-bottom: 18px;
+  }
+  .about-me p {
+    font-size: 17px;
+    line-height: 1.62;
+    font-weight: 400;
+    letter-spacing: 0.005em;
+    word-spacing: normal;
+    text-align: left;
+    color: rgba(237, 247, 238, 0.9);
+  }
+  .about-description p:last-child {
+    color: var(--accentColor);
+    font-weight: 500;
+  }
+}

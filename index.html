@@ -1,13 +1,89 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <!-- <link rel="icon" type="image/svg+xml" href="/" /> -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vicente Estrada Gonzalez - Behavioral and Vision Scientist</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Vicente Estrada Gonzalez · Behavioral and Vision Scientist</title>
+    <meta
+      name="description"
+      content="Vicente Estrada Gonzalez: behavioral and vision scientist working on empirical aesthetics, eye tracking and applied AI. Publications, projects and contact."
+    />
+    <meta name="author" content="Vicente Estrada Gonzalez" />
+    <meta name="theme-color" content="#030704" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href="https://vicenteswebsite.vercel.app/" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Social previews (LinkedIn, WhatsApp, X, Slack, ...) -->
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content="Vicente Estrada Gonzalez" />
+    <meta property="og:title" content="Vicente Estrada Gonzalez · Behavioral and Vision Scientist" />
+    <meta
+      property="og:description"
+      content="Empirical aesthetics, eye tracking and applied AI. Publications, projects and contact."
+    />
+    <meta property="og:url" content="https://vicenteswebsite.vercel.app/" />
+    <meta property="og:image" content="https://vicenteswebsite.vercel.app/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Portrait of Vicente Estrada Gonzalez" />
+    <meta property="profile:first_name" content="Vicente" />
+    <meta property="profile:last_name" content="Estrada Gonzalez" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Vicente Estrada Gonzalez · Behavioral and Vision Scientist" />
+    <meta name="twitter:description" content="Empirical aesthetics, eye tracking and applied AI." />
+    <meta name="twitter:image" content="https://vicenteswebsite.vercel.app/og-image.jpg" />
+
+    <!-- Fonts: connect early, then load without blocking the first paint -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap"
+    />
+
+    <!-- The portrait is the hero: fetch it with the HTML -->
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      href="/images/portrait/vicente-800.webp"
+      imagesrcset="/images/portrait/vicente-480.webp 480w, /images/portrait/vicente-800.webp 800w, /images/portrait/vicente-973.webp 973w"
+      imagesizes="(max-width: 768px) 100vw, (max-width: 1400px) 60vw, 973px"
+      fetchpriority="high"
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Vicente Estrada Gonzalez",
+        "jobTitle": "Behavioral and Vision Scientist",
+        "url": "https://vicenteswebsite.vercel.app/",
+        "image": "https://vicenteswebsite.vercel.app/og-image.jpg",
+        "knowsAbout": ["Empirical aesthetics", "Eye tracking", "Vision science", "Human-computer interaction", "Applied AI"],
+        "sameAs": [
+          "https://scholar.google.com/citations?user=0YSmKi4AAAAJ",
+          "https://www.linkedin.com/in/vicentesg/",
+          "https://github.com/vstradag"
+        ]
+      }
+    </script>
   </head>
   <body>
+    <a class="skip-link" href="#about">Skip to content</a>
     <div id="root"></div>
+    <noscript>
+      <p style="color:#edf7ee;font-family:sans-serif;padding:2rem">
+        Vicente Estrada Gonzalez, behavioral and vision scientist.
+        <a style="color:#61f08b" href="https://scholar.google.com/citations?user=0YSmKi4AAAAJ">Google Scholar</a> ·
+        <a style="color:#61f08b" href="https://www.linkedin.com/in/vicentesg/">LinkedIn</a>
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

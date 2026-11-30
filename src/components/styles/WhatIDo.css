@@ -536,3 +536,108 @@
     line-height: 5.44rem;
   }
 }
+/* Phones: show both cards fully, no tap-to-expand, no clipped text */
+@media only screen and (max-width: 900px) {
+  .whatIDO {
+    padding: 40px 0 24px;
+    width: var(--cWidth);
+  }
+
+  .what-box,
+  .what-box:last-child {
+    width: 100%;
+    max-width: 640px;
+    height: auto;
+    margin: 0 auto;
+    padding-right: 0;
+  }
+
+  .what-box h2 {
+    margin: 24px 0 28px;
+  }
+
+  .what-box-in {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .what-border1,
+  .what-border2,
+  .what-arrow {
+    display: none;
+  }
+
+  .what-content,
+  .what-content.what-sibling,
+  .what-content-active,
+  .what-noTouch:hover,
+  .what-box-in:hover .what-noTouch:not(:hover),
+  .what-noTouch:hover ~ .what-content {
+    max-width: none;
+    height: auto;
+    min-height: 0;
+    padding: 26px 22px;
+    overflow: visible;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(237, 247, 238, 0.1);
+  }
+
+  .what-content-in {
+    height: auto;
+    overflow: visible;
+    opacity: 1;
+    animation: none;
+  }
+
+  .what-content::before,
+  .what-corner::before,
+  .what-content::after,
+  .what-corner::after {
+    width: 12px;
+    height: 12px;
+    border-width: 2px;
+    border-color: var(--accentColor);
+    opacity: 1;
+    animation: none;
+  }
+
+  .what-content h3 {
+    font-size: 21px;
+    line-height: 1.25;
+  }
+
+  .what-content h4 {
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--accentColor);
+  }
+
+  .what-content p {
+    font-size: 15px;
+    line-height: 1.6;
+    letter-spacing: 0.005em;
+    color: rgba(237, 247, 238, 0.88);
+  }
+
+  .what-content-in h5 {
+    font-size: 12px;
+    margin: 18px 0 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: rgba(237, 247, 238, 0.6);
+  }
+
+  .what-tags {
+    font-size: 12px;
+    padding: 5px 11px;
+    background-color: rgba(97, 240, 139, 0.08);
+    border-color: rgba(97, 240, 139, 0.35);
+  }
+}

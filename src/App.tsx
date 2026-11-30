@@ -1,69 +1,48 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Analytics } from "@vercel/analytics/react";
+import VisitTracker from "./components/VisitTracker";
+// The homepage is eager so the portrait paints without waiting for an extra
+// chunk; the 3D character inside it still loads lazily (see Character/index).
+import MainContainer from "./components/MainContainer";
+import CharacterModel from "./components/Character";
 import "./App.css";
 
-const CharacterModel = lazy(() => import("./components/Character"));
-const MainContainer = lazy(() => import("./components/MainContainer"));
 const MyWorks = lazy(() => import("./pages/MyWorks"));
 const Artwork = lazy(() => import("./pages/Artwork"));
 const ArtworkPiece = lazy(() => import("./pages/ArtworkPiece"));
 const Play = lazy(() => import("./pages/Play"));
-import { LoadingProvider } from "./context/LoadingProvider";
+const Visits = lazy(() => import("./pages/Visits"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
-/** Single home layout for all viewports: same MainContainer + WebGL character (mobile CSS handles layout). */
+const PageFallback = () => <div className="page-loading" role="status" aria-label="Loading" />;
+
+/** Same layout on every viewport: portrait hero first, 3D character second. */
 function HomePage() {
   return (
-    <LoadingProvider>
-      <Suspense fallback={null}>
-        <MainContainer>
-          <Suspense fallback={null}>
-            <CharacterModel />
-          </Suspense>
-        </MainContainer>
-      </Suspense>
-    </LoadingProvider>
+    <main className="main-body">
+      <MainContainer>
+        <CharacterModel />
+      </MainContainer>
+    </main>
   );
 }
+
+const page = (element: JSX.Element) => <Suspense fallback={<PageFallback />}>{element}</Suspense>;
 
 const App = () => {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route
-          path="/myworks"
-          element={
-            <Suspense fallback={<div>Loading...</div>}>
-              <MyWorks />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/artwork"
-          element={
-            <Suspense fallback={<div>Loading...</div>}>
-              <Artwork />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/artwork/:slug"
-          element={
-            <Suspense fallback={<div>Loading...</div>}>
-              <ArtworkPiece />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/play"
-          element={
-            <Suspense fallback={<div>Loading...</div>}>
-              <Play />
-            </Suspense>
-          }
-        />
+        <Route path="/myworks" element={page(<MyWorks />)} />
+        <Route path="/artwork" element={page(<Artwork />)} />
+        <Route path="/artwork/:slug" element={page(<ArtworkPiece />)} />
+        <Route path="/play" element={page(<Play />)} />
+        <Route path="/visits" element={page(<Visits />)} />
+        <Route path="*" element={page(<NotFound />)} />
       </Routes>
+      <VisitTracker />
       <Analytics />
     </BrowserRouter>
   );

@@ -1,13 +1,10 @@
-@import url("https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap");
-
 :root {
   font-family: "Geist", sans-serif;
 
   font-optical-sizing: auto;
   font-style: normal;
   line-height: 1.5;
-  scroll-behavior: smooth;
-  color-scheme: light dark;
+  color-scheme: dark;
   color: #edf7ee;
   background-color: var(--backgroundColor);
 
@@ -15,9 +12,8 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  user-select: none;
-  -webkit-user-select: none;
-  -moz-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  accent-color: #61f08b;
   --accentColor: #61f08b;
   --backgroundColor: #030704;
   --vh: 100vh;
@@ -31,10 +27,6 @@ h4,
 h5,
 h6 {
   font-family: "Geist", sans-serif;
-}
-
-body {
-  overflow: hidden;
 }
 
 /* Allow scrolling on mobile */
@@ -94,7 +86,7 @@ main {
 body {
   margin: 0;
   height: auto;
-  background-color: #010201;
+  background-color: var(--backgroundColor);
   flex-grow: 1;
   --cWidth: calc(100% - 30px);
   --cMaxWidth: 1920px;
@@ -193,5 +185,72 @@ body {
 @media screen and (max-width: 900px) {
   .techstack h2 {
     font-size: 40px;
+  }
+}
+/* Lenis smooth scrolling (recommended base styles) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* Keyboard focus that is visible on the dark background */
+:focus-visible {
+  outline: 2px solid var(--accentColor);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: rgba(97, 240, 139, 0.35);
+  color: #fff;
+}
+
+/* Decorative/interactive surfaces should not get text-selected by drags */
+canvas,
+.header,
+.mobile-menu,
+.hero-photo,
+.scholar-stats {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.page-loading {
+  min-height: 100svh;
+  background: var(--backgroundColor);
+}
+
+/* Skip link for keyboard and screen-reader users */
+.skip-link {
+  position: fixed;
+  left: 16px;
+  top: -60px;
+  z-index: 100000;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--accentColor);
+  color: #031006;
+  font-weight: 600;
+  transition: top 0.2s ease;
+}
+.skip-link:focus {
+  top: 16px;
+  color: #031006;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -11,8 +11,7 @@ export const config = {
         location: "Sydney, Australia"
     },
     scholar: {
-        url: "https://scholar.google.com/citations?user=0YSmKi4AAAAJ&hl=en&oi=ao",
-        fallback: { citations: 0, hIndex: 0, i10Index: 0 }
+        url: "https://scholar.google.com/citations?user=0YSmKi4AAAAJ&hl=en"
     },
     about: {
         title: "About Me",
@@ -58,7 +57,6 @@ export const config = {
             title: "'Imperfectly and by only a passing glance': the return of the salon hang",
             category: "M Garbutt, J Blunden, S East, B Spehar, V Estrada Gonzalez, A Dey",
             technologies: "Museum Management and Curatorship, 1–20",
-            image: "/images/headshot.png",
             description: "Examining how salon-style, floor-to-ceiling exhibition displays shape the way viewers encounter and engage with art in museum spaces.",
             results: "Evidence that dense curatorial hangs influence aesthetic experience and democratize visual attention across works.",
             url: "https://doi.org/10.1080/09647775.2025.2609543",
@@ -69,7 +67,6 @@ export const config = {
             title: "Slow-looking enhances aesthetic experience",
             category: "V Estrada Gonzalez, N Youn, ER Cardillo, A Chatterjee",
             technologies: "The Journal of Positive Psychology, 1–11",
-            image: "/images/headshot.png",
             description: "Testing whether deliberately slowing down and guiding museum visitors through extended contemplation deepens engagement with artworks.",
             results: "Slow-looking increased compassion, enrapturement, edification, and perceived beauty—supporting transformative aesthetic experiences.",
             url: "https://doi.org/10.1080/17439760.2025.2552793",
@@ -80,7 +77,6 @@ export const config = {
             title: "Art therapy masks reflect emotional changes in military personnel with PTSS",
             category: "V Estrada Gonzalez, V Meletaki, M Walker, J Payano Sosa, A Stamper, et al.",
             technologies: "Scientific Reports 14 (1), 7192",
-            image: "/images/headshot.png",
             description: "Blinded viewers evaluated masks made by military personnel before and after art therapy—without knowing which was which.",
             results: "Viewers perceived more negative emotions in initial masks and more positive in final masks, supporting art as a vehicle for emotional expression.",
             url: "https://www.nature.com/articles/s41598-024-57128-5",
