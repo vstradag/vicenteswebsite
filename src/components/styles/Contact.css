@@ -150,3 +150,29 @@ a.contact-social {
     width: calc(100% - 25px);
   }
 }
+
+.contact-privacy {
+  max-width: 34ch;
+  margin-top: 4px;
+  font-size: 12px !important;
+  line-height: 1.5;
+  color: rgba(237, 247, 238, 0.45);
+}
+
+@media only screen and (max-width: 768px) {
+  .contact-section {
+    width: var(--cWidth);
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  .contact-section h3 {
+    font-size: 34px;
+    line-height: 1;
+  }
+  .contact-flex p,
+  a.contact-social {
+    font-size: 17px;
+  }
+  .contact-flex p a {
+    word-break: break-word;
+  }
+}

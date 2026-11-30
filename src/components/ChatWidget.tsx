@@ -99,6 +99,18 @@ export default function ChatWidget() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
+  // Phones: keep the hero clean; the chat button appears once the visitor scrolls.
+  const [revealed, setRevealed] = useState(
+    () => window.innerWidth > 768 || window.scrollY > window.innerHeight * 0.5
+  );
+  useEffect(() => {
+    if (revealed) return;
+    const onScroll = () => {
+      if (window.scrollY > window.innerHeight * 0.5) setRevealed(true);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [revealed]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const prompts = [
@@ -306,7 +318,7 @@ export default function ChatWidget() {
         </div>
       )}
 
-      <div className={`chat-fab-wrap ${open ? "is-open" : ""}`}>
+      <div className={`chat-fab-wrap ${open ? "is-open" : ""} ${revealed || open ? "" : "is-hidden"}`}>
         {!open && (
           <button
             className="chat-teaser"

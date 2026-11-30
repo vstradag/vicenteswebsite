@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /visits
+Disallow: /api/
+
+Sitemap: https://vicenteswebsite.vercel.app/sitemap.xml

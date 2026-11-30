@@ -1,48 +1,53 @@
-# Daily resilience pipeline: fetch Scholar stats and commit to public/
-# Free option – no SerpApi key needed. May fail if Google blocks; then use SerpApi.
+# Keeps the Google Scholar numbers on the homepage current.
+#
+# Scheduled workflows only run from the repository's default branch (main), so
+# this file must also exist on main. It always checks out and commits to the
+# PRODUCTION branch (the one Vercel deploys), so a change goes live within a
+# couple of minutes.
+#
+# It only fails (and emails you) when Scholar has been unreachable long enough
+# for the stored numbers to be older than 30 days. One-off Google blocks only
+# log a warning. Optional: add a SERPAPI_KEY repository secret as a fallback.
 name: Update Scholar Stats
-
-permissions:
-  contents: write  # Needed to push commits
 
 on:
   schedule:
-    - cron: "0 12 * * *"  # Daily at 12:00 UTC
-  workflow_dispatch:  # Allow manual run
+    - cron: "17 5 * * *" # daily, 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scholar-stats
+  cancel-in-progress: false
+
+env:
+  PRODUCTION_BRANCH: lightweight
 
 jobs:
-  fetch:
+  update:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
         with:
-          python-version: "3.11"
-
-      - name: Install Scholar dependencies
-        run: pip install -r scripts/requirements-scholar.txt
+          ref: ${{ env.PRODUCTION_BRANCH }}
 
       - name: Fetch Scholar stats
         env:
           SCHOLAR_AUTHOR_ID: "0YSmKi4AAAAJ"
-        run: |
-          for attempt in 1 2 3; do
-            python scripts/fetch-scholar-stats.py && exit 0
-            echo "Attempt ${attempt} failed"
-            sleep $((attempt * 15))
-          done
-          exit 1
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+        run: node scripts/update-scholar-stats.mjs
 
-      - name: Commit if changed
+      - name: Commit and push if the numbers changed
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add public/scholar-stats.json
-          if git diff --staged --quiet; then
-            echo "No changes"
-          else
-            git commit -m "chore: update Scholar stats"
-            git push
+          if git diff --quiet -- src/data/scholar-stats.json; then
+            echo "No change."
+            exit 0
           fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/scholar-stats.json
+          git commit -m "chore(stats): update Google Scholar stats"
+          git push origin "HEAD:${PRODUCTION_BRANCH}"

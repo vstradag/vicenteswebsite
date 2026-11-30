@@ -21,9 +21,7 @@ const MyWorks = () => {
           const cardContent = (
             <>
               <div className="myworks-card-number">{proj.year ?? ""}</div>
-              <div className="myworks-card-image">
-                <img src={project.image} alt={project.title} />
-              </div>
+              <p className="myworks-card-journal">{project.technologies}</p>
               <div className="myworks-card-info">
                 <h3>{project.title}</h3>
                 <p className="myworks-card-category">{project.category}</p>

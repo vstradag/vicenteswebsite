@@ -1,5 +1,5 @@
 import "./styles/Work.css";
-import WorkImage from "./WorkImage";
+import { MdArrowOutward } from "react-icons/md";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect } from "react";
@@ -22,14 +22,14 @@ const Work = () => {
         .getBoundingClientRect().left;
       const rect = box[0].getBoundingClientRect();
       const parentWidth = box[0].parentElement!.getBoundingClientRect().width;
-      let padding: number =
+      const padding: number =
         parseInt(window.getComputedStyle(box[0]).padding) / 2;
       translateX = rect.width * box.length - (rectLeft + parentWidth) + padding;
     }
 
     setTranslateX();
 
-    let timeline = gsap.timeline({
+    const timeline = gsap.timeline({
       scrollTrigger: {
         trigger: ".work-section",
         start: "top top",
@@ -88,7 +88,18 @@ const Work = () => {
                 <h4>Key finding</h4>
                 <p>{proj.results ?? project.technologies}</p>
               </div>
-              <WorkImage image={project.image} alt={project.title} link={proj.url} />
+              {proj.url ? (
+                <a className="work-paper" href={proj.url} target="_blank" rel="noopener noreferrer" data-cursor="disable">
+                  <span className="work-paper-journal">{project.technologies}</span>
+                  <span className="work-paper-cta">
+                    Read the paper <MdArrowOutward aria-hidden="true" />
+                  </span>
+                </a>
+              ) : (
+                <div className="work-paper">
+                  <span className="work-paper-journal">{project.technologies}</span>
+                </div>
+              )}
             </div>
           );
           })}

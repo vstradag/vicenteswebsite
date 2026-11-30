@@ -31,13 +31,16 @@ const setLighting = (scene: THREE.Scene) => {
       scene.environmentRotation.set(5.76, 85.85, 1);
     });
 
-  function setPointLight(screenLight: any) {
-    if (screenLight?.material?.opacity > 0.9) {
+  function setPointLight(screenLight: THREE.Object3D | null) {
+    const material = (screenLight as THREE.Mesh | null)?.material as
+      | THREE.MeshStandardMaterial
+      | undefined;
+    if (screenLight && material && material.opacity > 0.9) {
       screenLight.getWorldPosition(screenWorldPos);
       screenLight.getWorldQuaternion(screenWorldQuat);
       screenGlowPos.copy(screenGlowOffset).applyQuaternion(screenWorldQuat);
       pointLight.position.copy(screenWorldPos).add(screenGlowPos);
-      pointLight.intensity = screenLight.material.emissiveIntensity * 11;
+      pointLight.intensity = material.emissiveIntensity * 11;
     } else {
       pointLight.intensity = 0;
     }

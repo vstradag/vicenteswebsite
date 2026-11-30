@@ -2,29 +2,15 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 1rem;
-  margin-top: 0.75rem;
+  gap: 0.9rem;
+  margin-top: 0.9rem;
 }
 
 .scholar-stats {
   display: flex;
-  gap: 1.5rem;
+  gap: 1.6rem;
   flex-wrap: wrap;
-  cursor: pointer;
-}
-
-.scholar-stats:hover {
-  opacity: 0.9;
-}
-
-.scholar-stats-refreshing .scholar-stat-value {
-  opacity: 0.7;
-}
-
-.scholar-stats-loading {
-  font-size: 0.9em;
-  color: rgba(255, 255, 255, 0.6);
-  font-weight: 400;
+  margin: 0;
 }
 
 .scholar-stat {
@@ -35,61 +21,69 @@
 }
 
 .scholar-stat-value {
+  margin: 0;
   font-family: "Geist", sans-serif;
   font-weight: 700;
-  font-size: 1.25rem;
-  color: var(--accentColor, #c2a4ff);
+  font-size: 1.35rem;
+  line-height: 1.1;
+  color: var(--accentColor);
   letter-spacing: 1px;
-}
-
-.scholar-number {
-  display: inline-block;
-  transition: transform 0.15s ease;
+  font-variant-numeric: tabular-nums;
 }
 
 .scholar-stat-label {
   font-size: 0.7rem;
   text-transform: uppercase;
   letter-spacing: 2px;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(237, 247, 238, 0.62);
   font-weight: 500;
 }
 
 .scholar-profile-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.5rem 1rem;
-  font-size: 0.75rem;
+  gap: 0.45rem;
+  padding: 0.55rem 1.05rem;
+  font-size: 0.74rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 2px;
-  color: var(--accentColor, #c2a4ff);
-  background: rgba(194, 164, 255, 0.1);
-  border: 1px solid rgba(194, 164, 255, 0.4);
-  border-radius: 4px;
+  color: var(--accentColor);
+  background: rgba(97, 240, 139, 0.08);
+  border: 1px solid rgba(97, 240, 139, 0.38);
+  border-radius: 999px;
   text-decoration: none;
-  transition: background 0.2s, border-color 0.2s, opacity 0.2s;
-  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
   position: relative;
   z-index: 1;
 }
 
-.scholar-profile-btn:hover {
-  background: rgba(194, 164, 255, 0.2);
-  border-color: rgba(194, 164, 255, 0.6);
-  opacity: 1;
+.scholar-profile-btn:hover,
+.scholar-profile-btn:focus-visible {
+  background: rgba(97, 240, 139, 0.16);
+  border-color: rgba(97, 240, 139, 0.7);
+  color: var(--accentColor);
+  transform: translateY(-1px);
 }
 
 @media screen and (min-width: 768px) {
   .scholar-stat-value {
-    font-size: 1.5rem;
+    font-size: 1.55rem;
   }
   .scholar-stat-label {
     font-size: 0.75rem;
   }
   .scholar-profile-btn {
-    font-size: 0.8rem;
-    padding: 0.55rem 1.15rem;
+    font-size: 0.78rem;
+  }
+}
+
+@media screen and (max-width: 1024px) {
+  .scholar-stats {
+    justify-content: center;
+    gap: 2rem;
+  }
+  .scholar-stat {
+    align-items: center;
   }
 }

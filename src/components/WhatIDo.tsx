@@ -9,21 +9,15 @@ const WhatIDo = () => {
     containerRef.current[index] = el;
   };
   useEffect(() => {
-    if (ScrollTrigger.isTouch) {
-      containerRef.current.forEach((container) => {
-        if (container) {
-          container.classList.remove("what-noTouch");
-          container.addEventListener("click", () => handleClick(container));
-        }
-      });
-    }
-    return () => {
-      containerRef.current.forEach((container) => {
-        if (container) {
-          container.removeEventListener("click", () => handleClick(container));
-        }
-      });
-    };
+    if (!ScrollTrigger.isTouch) return;
+    const containers = containerRef.current.filter(Boolean) as HTMLDivElement[];
+    const handlers = containers.map((container) => {
+      container.classList.remove("what-noTouch");
+      const onClick = () => handleClick(container);
+      container.addEventListener("click", onClick);
+      return () => container.removeEventListener("click", onClick);
+    });
+    return () => handlers.forEach((remove) => remove());
   }, []);
   return (
     <div className="whatIDO" id="whatIDo">

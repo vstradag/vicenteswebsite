@@ -9,8 +9,13 @@ import SocialIcons from "./SocialIcons";
 import WhatIDo from "./WhatIDo";
 import Work from "./Work";
 import setSplitText from "./utils/splitText";
+import { initialFX } from "./utils/initialFX";
 
 const MainContainer = ({ children }: PropsWithChildren) => {
+  useEffect(() => {
+    initialFX();
+  }, []);
+
   useEffect(() => {
     const resizeHandler = () => setSplitText();
     resizeHandler();

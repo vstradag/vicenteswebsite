@@ -41,10 +41,11 @@ export const handleHeadRotation = (
   mouseY: number,
   interpolationX: number,
   interpolationY: number,
-  lerp: (x: number, y: number, t: number) => number
+  lerp: (x: number, y: number, t: number) => number,
+  interactive: boolean
 ) => {
   if (!headBone) return;
-  if (window.scrollY < 200) {
+  if (interactive) {
     const maxRotation = Math.PI / 10; // Reduced from PI/6 - gentler head turns
     headBone.rotation.y = lerp(
       headBone.rotation.y,
