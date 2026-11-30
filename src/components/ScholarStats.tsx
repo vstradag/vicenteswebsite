@@ -35,7 +35,7 @@ function CountUp({ value, duration = 1400 }: { value: number; duration?: number 
   return <span className="scholar-number">{display.toLocaleString("en")}</span>;
 }
 
-const updated = new Date(stats.updatedAt).toLocaleDateString("en", {
+const updated = new Date((stats as { checkedAt?: string }).checkedAt ?? stats.updatedAt).toLocaleDateString("en", {
   month: "short",
   year: "numeric",
 });

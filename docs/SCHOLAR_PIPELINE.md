@@ -20,10 +20,16 @@ Visitors → numbers are bundled into the page: no request to Scholar, no API ca
   workflows from the default branch (`main`), so the file lives on `main` as
   well, but it always checks out and pushes to `lightweight`, the branch Vercel
   publishes.
-- **Errors:** a single failed fetch (Google sometimes blocks automated
-  requests) only logs a warning. The job fails, and GitHub emails you, only
-  when every source has failed and the stored numbers are more than 30 days
-  old.
+- **Google blocks cloud servers on and off.** On the first live run (30 Nov
+  2026) Scholar answered GitHub's server with a CAPTCHA, while the same request
+  from a home connection worked. A blocked run therefore only logs a warning;
+  the daily schedule gets through on other days.
+- **Dates in the file:** `updatedAt` = when the numbers last changed,
+  `checkedAt` = last successful read (refreshed at most weekly when nothing
+  changed, so there is no commit every day).
+- **Errors:** the job fails (one GitHub email) only on Mondays, and only when
+  there has been no successful check for 30 days. Adding the free
+  `SERPAPI_KEY` secret (below) avoids this entirely.
 
 ## Why it used to break
 
