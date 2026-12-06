@@ -8,33 +8,25 @@
   height: auto;
   width: var(--cWidth);
   margin: auto;
+  --about-ink: #edf7ee;
+  --about-dim: rgba(237, 247, 238, 0.6);
+  --about-rule: rgba(97, 240, 139, 0.18);
+  --about-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
+
 .about-me {
-  padding: 40px 0px;
-  padding-bottom: 0;
+  padding: 40px 0 0;
   width: 100%;
   max-width: 100%;
 }
+
 .about-title-row {
   display: flex;
   align-items: baseline;
-  gap: 1.5rem;
-  margin-bottom: 15px;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  margin-bottom: 12px;
   flex-wrap: wrap;
-}
-
-.about-scholar-link {
-  font-size: 14px;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  color: var(--accentColor);
-  text-decoration: none;
-  font-weight: 500;
-  transition: opacity 0.2s;
-}
-
-.about-scholar-link:hover {
-  opacity: 0.8;
 }
 
 .about-me h3 {
@@ -46,48 +38,378 @@
   margin: 0;
 }
 
-.about-description p + p {
-  margin-top: 1em;
+.about-hint {
+  margin: 0;
+  font: 500 10px/1.4 var(--about-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(237, 247, 238, 0.42);
 }
 
-.about-me p {
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 16px;
-  letter-spacing: 0.5px;
-  word-spacing: 2px;
-  text-align: justify;
+.about-hint--touch {
+  display: none;
 }
 
-.about-me .split-word {
-  display: inline-block;
-  margin-right: 0.3em;
+@media (hover: none), (pointer: coarse) {
+  .about-hint--fine {
+    display: none;
+  }
+  .about-hint--touch {
+    display: inline;
+  }
 }
 
-.about-me .split-line {
+.about-lead {
+  margin: 0 0 18px;
+  font-size: clamp(14px, 1.02vw, 17px);
+  line-height: 1.5;
+  color: var(--about-dim);
+}
+
+/* ---------- Questions ---------- */
+
+.about-qs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--about-rule);
+}
+
+.about-q {
+  border-bottom: 1px solid var(--about-rule);
+}
+
+.about-qs:not(.is-in) .about-q {
+  opacity: 0;
+}
+
+.about-qs.is-in .about-q {
+  animation: about-in 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 120ms);
+}
+
+@keyframes about-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+.about-q__btn {
+  display: grid;
+  grid-template-columns: 38px 1fr 18px;
+  gap: 16px;
+  align-items: start;
+  width: 100%;
+  padding: 16px 0;
+  margin: 0;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: opacity 0.35s ease;
+}
+
+.about-q__btn:focus-visible {
+  outline: 2px solid var(--accentColor);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.about-q.is-dim .about-q__btn {
+  opacity: 0.42;
+}
+
+.about-q.is-dim .about-q__btn:hover,
+.about-q.is-dim .about-q__btn:focus-visible {
+  opacity: 0.85;
+}
+
+/* Number in a ring that fills while the pointer rests (a gaze dwell) */
+.about-q__num {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  font: 500 11px/1 var(--about-mono);
+  color: var(--accentColor);
+}
+
+.about-q__ring {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+
+.about-q__ring circle {
+  fill: none;
+  stroke-width: 1.5;
+}
+
+.about-q__ring-track {
+  stroke: rgba(97, 240, 139, 0.22);
+}
+
+.about-q__ring-fill {
+  stroke: var(--accentColor);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  filter: drop-shadow(0 0 4px rgba(97, 240, 139, 0.6));
+}
+
+.about-q.is-dwelling .about-q__ring-fill {
+  animation: about-dwell 1.3s linear forwards;
+}
+
+.about-q.is-open .about-q__ring-fill {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.45s ease;
+}
+
+@keyframes about-dwell {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.about-q__text {
   display: block;
+  min-width: 0;
 }
+
+.about-q__question {
+  display: block;
+  font-size: clamp(20px, 1.7vw, 30px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--about-ink);
+  transition: color 0.25s ease, transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.about-q__btn:hover .about-q__question,
+.about-q.is-open .about-q__question {
+  color: var(--accentColor);
+}
+
+.about-q__btn:hover .about-q__question {
+  transform: translateX(6px);
+}
+
+/* The introductory chunk: folds away while another question is open */
+.about-q__intro-wrap {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.about-q.is-dim .about-q__intro-wrap {
+  grid-template-rows: 0fr;
+}
+
+.about-q__intro {
+  display: block;
+  overflow: hidden;
+  min-height: 0;
+  padding-top: 6px;
+  font-size: clamp(13px, 0.95vw, 16px);
+  line-height: 1.45;
+  color: var(--about-dim);
+  transition: color 0.3s ease;
+}
+
+.about-q.is-open .about-q__intro {
+  color: var(--about-ink);
+}
+
+/* Plus that turns into a cross */
+.about-q__sign {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  margin-top: 0.45em;
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.about-q__sign::before,
+.about-q__sign::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: 14px;
+  height: 1.5px;
+  background: var(--accentColor);
+}
+
+.about-q__sign::after {
+  transform: rotate(90deg);
+}
+
+.about-q.is-open .about-q__sign {
+  transform: rotate(135deg);
+}
+
+/* ---------- Answer ---------- */
+
+.about-q__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.about-q.is-open .about-q__panel {
+  grid-template-rows: 1fr;
+}
+
+.about-q__panel-inner {
+  min-height: 0;
+  overflow: hidden;
+  padding-left: 54px;
+  visibility: hidden;
+  transition: visibility 0s linear 0.55s;
+}
+
+.about-q.is-open .about-q__panel-inner {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.about-q__answer {
+  position: relative;
+  margin: 2px 0 14px;
+  font-size: clamp(14px, 1vw, 17px);
+  line-height: 1.6;
+  color: var(--about-ink);
+}
+
+.ft-word {
+  filter: blur(4px);
+  opacity: 0.2;
+  transition: filter 0.3s ease, opacity 0.3s ease;
+}
+
+.ft-word.is-seen {
+  filter: none;
+  opacity: 1;
+}
+
+/* The gaze ring that reads the answer */
+.ft-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border: 1.5px solid var(--accentColor);
+  border-radius: 50%;
+  box-shadow: 0 0 14px rgba(97, 240, 139, 0.55), inset 0 0 8px rgba(97, 240, 139, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.045s linear, opacity 0.35s ease;
+}
+
+.ft-dot.is-on {
+  opacity: 1;
+}
+
+.about-q__media {
+  margin: 0 0 14px;
+}
+
+.about-q__media video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border-radius: 10px;
+}
+
+.about-q__media figcaption {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--about-dim);
+}
+
+.about-q__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.about-q__links a {
+  display: inline-block;
+  padding: 7px 12px;
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--accentColor);
+  text-decoration: none;
+  border: 1px solid rgba(97, 240, 139, 0.35);
+  border-radius: 999px;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.about-q__links a:hover,
+.about-q__links a:focus-visible {
+  color: #031207;
+  background: var(--accentColor);
+  border-color: var(--accentColor);
+  outline: none;
+}
+
+.about-closing {
+  margin: 18px 0 0;
+  font-size: clamp(15px, 1.05vw, 18px);
+  font-weight: 500;
+  color: var(--accentColor);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-qs.is-in .about-q {
+    animation: none;
+  }
+  .about-q__btn,
+  .about-q__question,
+  .about-q__intro-wrap,
+  .about-q__panel,
+  .about-q__sign,
+  .ft-word {
+    transition: none;
+  }
+}
+
+/* ---------- Layout ---------- */
 
 @media only screen and (min-width: 600px) {
   .about-section {
     justify-content: center;
   }
   .about-me {
-    width: 100%;
     max-width: 700px;
   }
   .about-me h3 {
     font-size: 13px;
     letter-spacing: 6px;
   }
-  .about-me p {
-    font-size: 17px;
-    line-height: 19px;
-  }
 }
+
 @media only screen and (min-width: 768px) {
   .about-me {
-    width: 100%;
     max-width: 850px;
     transform: translateY(0%);
   }
@@ -95,14 +417,8 @@
     font-size: 15px;
     letter-spacing: 7px;
   }
-  .about-me p {
-    font-size: 20px;
-    line-height: 22px;
-  }
-  .about-section {
-    opacity: 1;
-  }
 }
+
 @media only screen and (min-width: 1025px) {
   .about-section {
     width: var(--cWidth);
@@ -111,29 +427,36 @@
     height: var(--vh);
     padding: 0 5%;
     padding-left: 45%;
-    opacity: 1;
     box-sizing: border-box;
     position: relative;
     z-index: 12;
   }
   .about-me {
-    padding: 0px;
-    width: 100%;
-    max-width: 520px;
+    padding: 0;
+    max-width: 560px;
   }
-  .about-me p {
-    font-size: 1.14vw;
-    line-height: 1.38vw;
+  .about-lead {
+    margin-bottom: 12px;
   }
-}
-@media only screen and (min-width: 1950px) {
-  .about-me p {
-    font-size: 1.5rem;
-    line-height: 1.62rem;
+  .about-q__btn {
+    padding: 12px 0;
+  }
+  .about-q__question {
+    font-size: clamp(18px, 1.55vw, 28px);
+  }
+  .about-q__answer {
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+  .about-q__links {
+    margin-bottom: 14px;
+  }
+  .about-closing {
+    margin-top: 14px;
   }
 }
 
-/* Phones and tablets: comfortable reading, no justified rivers */
+/* Phones and tablets */
 @media only screen and (max-width: 1024px) {
   .about-section {
     padding: 56px 0 24px;
@@ -146,19 +469,15 @@
   .about-me h3 {
     font-size: 13px;
     letter-spacing: 6px;
-    margin-bottom: 18px;
   }
-  .about-me p {
-    font-size: 17px;
-    line-height: 1.62;
-    font-weight: 400;
-    letter-spacing: 0.005em;
-    word-spacing: normal;
-    text-align: left;
-    color: rgba(237, 247, 238, 0.9);
+}
+
+@media only screen and (max-width: 600px) {
+  .about-q__btn {
+    grid-template-columns: 34px 1fr 14px;
+    gap: 12px;
   }
-  .about-description p:last-child {
-    color: var(--accentColor);
-    font-weight: 500;
+  .about-q__panel-inner {
+    padding-left: 0;
   }
 }
