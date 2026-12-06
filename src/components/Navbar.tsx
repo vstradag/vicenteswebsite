@@ -32,7 +32,8 @@ function useCoarsePointer() {
   return coarse;
 }
 
-function scrollToSection(id: string) {
+/** Smooth-scroll to a section of the home page (Lenis when it runs). */
+export function scrollToSection(id: string) {
   const target = document.getElementById(id);
   if (!target) return;
   const offset = window.innerWidth <= 768 ? -64 : 0;

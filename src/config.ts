@@ -15,12 +15,9 @@ export const config = {
     },
     about: {
         title: "About Me",
-        description: [
-            "I am a researcher and developer working at the intersection of empirical aesthetics, cognition, and applied AI. My academic work focuses on how aesthetic experiences shape human cognition, wellbeing, and health.",
-            "I am also interested in how digital and interactive technologies can promote healthier habits at scale. My technical expertise centers on eye tracking and the cognitive mechanisms that drive gaze behavior.",
-            "Alongside my research, I design AI-powered tools that turn these insights into practical, engaging applications.",
-            "Curious how this connects?"
-        ]
+        lead: "I am a researcher and developer working at the intersection of empirical aesthetics, cognition, and applied AI.",
+        // The questions themselves live in src/data/aboutQuestions.ts.
+        closing: "Curious how this connects?"
     },
     experiences: [
         {
