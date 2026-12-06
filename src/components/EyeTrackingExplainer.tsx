@@ -3,6 +3,8 @@ import { createPortal } from "react-dom";
 import params from "../data/gazeParams.json";
 import EyeCameraFeed from "./EyeCameraFeed";
 import { modeForExplainerStep, TRACKER_MODE_EVENT, type TrackerMode } from "../lib/eyeTrackerState";
+import { placeCard, type Point, type Rect } from "../lib/placement";
+import { characterBounds } from "../lib/characterBounds";
 import { lenis } from "./Navbar";
 import "./styles/EyeTrackingExplainer.css";
 
@@ -130,6 +132,48 @@ const STEPS = [
   },
 ];
 
+/** Page chrome a floating card must not cover. */
+const KEEP_CLEAR = [".header", ".chat-fab-wrap", ".social-icons"];
+
+/**
+ * Every frame, move a floating element to the spot that covers the 3D
+ * character (and the header) least. It glides between spots, except on its
+ * first placement, where it appears in place.
+ */
+function useKeepClearOfCharacter(ref: React.RefObject<HTMLElement>, active: boolean) {
+  useEffect(() => {
+    if (!active) return;
+    let frame = 0;
+    let prev: Point | null = null;
+    const follow = () => {
+      frame = requestAnimationFrame(follow);
+      const el = ref.current;
+      if (!el) return;
+      const avoid: Rect[] = [];
+      if (characterBounds.visible) avoid.push(characterBounds.rect);
+      // Fixed page chrome that must stay reachable.
+      for (const selector of KEEP_CLEAR) {
+        const other = document.querySelector<HTMLElement>(selector);
+        if (!other || other === el || getComputedStyle(other).opacity === "0") continue;
+        const r = other.getBoundingClientRect();
+        if (r.width && r.height) avoid.push({ x: r.left, y: r.top, w: r.width, h: r.height });
+      }
+      const next = placeCard(
+        { w: window.innerWidth, h: window.innerHeight },
+        avoid,
+        { w: el.offsetWidth, h: el.offsetHeight },
+        prev
+      );
+      if (prev && next.x === prev.x && next.y === prev.y) return;
+      el.style.transitionProperty = prev ? "" : "opacity, transform";
+      el.style.translate = `${Math.round(next.x)}px ${Math.round(next.y)}px`;
+      prev = next;
+    };
+    follow();
+    return () => cancelAnimationFrame(frame);
+  }, [ref, active]);
+}
+
 /** Phones and tablets: the character is in the page flow, so the card goes under it. */
 function useInline() {
   const query = "(max-width: 1024px)";
@@ -151,8 +195,9 @@ function characterInView() {
   const vh = window.innerHeight;
   const visible = r.bottom > vh * 0.25 && r.top < vh * 0.75 && Number.parseFloat(getComputedStyle(el).opacity || "1") > 0.3;
   if (!visible) return false;
-  // Desktop: the canvas is fixed; keep the explainer to the "About" part.
-  if (window.matchMedia("(min-width: 1025px)").matches) return window.scrollY < vh * 1.6;
+  // Desktop: the canvas is fixed; keep the explainer to the "About" part,
+  // before the desk scene of "What I do" starts moving him.
+  if (window.matchMedia("(min-width: 1025px)").matches) return window.scrollY < vh * 1.2;
   return true;
 }
 
@@ -167,6 +212,7 @@ const EyeTrackingExplainer = () => {
   const [onScreen, setOnScreen] = useState(false);
   const [paused, setPaused] = useState(false);
   const cardRef = useRef<HTMLElement>(null);
+  const pillRef = useRef<HTMLButtonElement>(null);
   const auto = !reducedMotion();
   const inline = useInline();
   const [host, setHost] = useState<HTMLElement | null>(null);
@@ -215,24 +261,27 @@ const EyeTrackingExplainer = () => {
   const inPage = inline && !!host;
   // In the page flow the card stays put (no layout jumps) and simply pauses
   // while scrolled away; as a floating card it hides with the character.
-  // Light up the matching parts of his glasses for each step.
+  // Light up the matching parts of his glasses for each step, but only while
+  // the card is on screen: scrolled away, he goes back to the normal page.
   useEffect(() => {
     if (phase === "waiting") return;
-    const mode: TrackerMode = phase === "playing" ? modeForExplainerStep(step) : "idle";
+    const mode: TrackerMode = phase === "playing" && onScreen ? modeForExplainerStep(step) : "idle";
     window.dispatchEvent(new CustomEvent(TRACKER_MODE_EVENT, { detail: mode }));
-  }, [phase, step]);
+  }, [phase, step, onScreen]);
 
   const showCard = phase === "playing" && (inPage || onScreen);
   const showPill = phase === "done" && (inPage || onScreen);
   const isPaused = paused || (inPage && !onScreen);
 
-  // Desktop: while the card plays he turns to face you, so the card sits on
-  // the right and the About text steps back.
+  // Desktop: while the card plays he turns to face you and the About text
+  // steps back.
   useEffect(() => {
     const floating = showCard && !inPage;
     document.body.classList.toggle("etx-open", floating);
     return () => document.body.classList.remove("etx-open");
   }, [showCard, inPage]);
+  useKeepClearOfCharacter(cardRef, showCard && !inPage);
+  useKeepClearOfCharacter(pillRef, showPill && !inPage);
 
   const next = () => {
     if (step >= STEPS.length - 1) setPhase("done");
@@ -311,6 +360,7 @@ const EyeTrackingExplainer = () => {
       </aside>
 
       <button
+        ref={pillRef}
         type="button"
         className={`etx-pill${inPage ? " etx-pill--inline" : ""}${showPill ? " is-visible" : ""}`}
         aria-hidden={!showPill}

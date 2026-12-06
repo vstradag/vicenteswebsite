@@ -21,6 +21,7 @@ import {
   type TrackerVisuals,
 } from "../../lib/eyeTrackerState";
 import { liveGaze } from "../../lib/gazeState";
+import { characterBounds } from "../../lib/characterBounds";
 import gazeParams from "../../data/gazeParams.json";
 import { CHARACTER_FIRST_SHOW } from "../EyeTrackingExplainer";
 
@@ -170,6 +171,37 @@ const Scene = () => {
       camera.setViewOffset(w, h, px - ax / zoom, py - ay / zoom, w / zoom, h / zoom);
     };
 
+    // Corners of a box around his head and upper body, relative to the head
+    // bone (which sits at the jaw), in world units.
+    const BODY_BOX = { left: -2.1, right: 2.1, top: 2.6, bottom: -7.5, near: 1.6, far: -1.6 };
+    const corner = new THREE.Vector3();
+
+    /** Publish where he is on screen, so floating UI can keep clear of him. */
+    const publishBounds = () => {
+      if (!headBone) return;
+      headBone.getWorldPosition(headWorld);
+      const canvasRect = renderer.domElement.getBoundingClientRect();
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const dx of [BODY_BOX.left, BODY_BOX.right])
+        for (const dy of [BODY_BOX.top, BODY_BOX.bottom])
+          for (const dz of [BODY_BOX.near, BODY_BOX.far]) {
+            corner.set(headWorld.x + dx, headWorld.y + dy, headWorld.z + dz).project(camera);
+            const sx = canvasRect.left + (corner.x * 0.5 + 0.5) * canvasRect.width;
+            const sy = canvasRect.top + (-corner.y * 0.5 + 0.5) * canvasRect.height;
+            minX = Math.min(minX, sx); maxX = Math.max(maxX, sx);
+            minY = Math.min(minY, sy); maxY = Math.max(maxY, sy);
+          }
+      const x = Math.max(canvasRect.left, minX);
+      const y = Math.max(canvasRect.top, minY);
+      characterBounds.rect = {
+        x,
+        y,
+        w: Math.max(0, Math.min(canvasRect.right, maxX) - x),
+        h: Math.max(0, Math.min(canvasRect.bottom, maxY) - y),
+      };
+      characterBounds.visible = true;
+    };
+
     /** Where his head points, depending on what the tracker is showing. */
     const headTarget = (now: number, pointer: { x: number; y: number }) => {
       if (shown.look === "viewer") {
@@ -291,7 +323,10 @@ const Scene = () => {
       frameId = requestAnimationFrame(animate);
       const delta = clock.getDelta();
       if (mixer) mixer.update(delta);
-      if (!character || !isShown()) return;
+      if (!character || !isShown()) {
+        characterBounds.visible = false;
+        return;
+      }
 
       // First time the character comes on stage: lights up and say hello.
       if (!introPlayed && startIntro) {
@@ -332,11 +367,13 @@ const Scene = () => {
         applyFocus();
       }
       renderer.render(scene, camera);
+      publishBounds();
     };
     animate();
 
     return () => {
       disposed = true;
+      characterBounds.visible = false;
       cancelAnimationFrame(frameId);
       window.removeEventListener(TRACKER_MODE_EVENT, onTrackerMode);
       if (tracker) gsap.killTweensOf([tracker.rig.position, tracker.rig.rotation]);
