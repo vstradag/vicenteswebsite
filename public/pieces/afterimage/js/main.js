@@ -62,7 +62,6 @@ try {
 } catch (err) {
   console.error(err);
   msg.textContent = "This piece needs WebGL 2, which this browser does not offer.";
-  startBtn.disabled = testBtn.disabled = true;
 }
 
 const capture = createCapture(CAP_W, CAP_H);
@@ -244,7 +243,11 @@ function loop(now) {
   renderer.draw(CHANNELS[index], { time: now / 1000, settle, motion });
 }
 
+// The buttons start disabled in the HTML ("Loading the piece…"), so they
+// look ready only once this script can act on a click.
 if (renderer) {
   renderer.resize();
   requestAnimationFrame(loop);
+  startBtn.disabled = testBtn.disabled = false;
+  msg.textContent = "";
 }
