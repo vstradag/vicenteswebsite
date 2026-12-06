@@ -51,7 +51,7 @@ const ArtworkPiece = () => {
         className="artwork-piece-iframe"
         src={embedUrl}
         title="Super tension — interactive gaze"
-        allow="fullscreen; autoplay"
+        allow="fullscreen; autoplay; camera"
       />
     </div>
   );
