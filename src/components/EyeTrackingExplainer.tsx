@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import params from "../data/gazeParams.json";
+import EyeCameraFeed from "./EyeCameraFeed";
+import { modeForExplainerStep, TRACKER_MODE_EVENT, type TrackerMode } from "../lib/eyeTrackerState";
 import { lenis } from "./Navbar";
 import "./styles/EyeTrackingExplainer.css";
 
@@ -45,29 +47,6 @@ const IrLight = () => {
     </svg>
   );
 };
-
-const EyeCameras = () => (
-  <svg viewBox="0 0 240 140" role="img" aria-label="Eye camera tracking the pupil and the corneal reflection">
-    <Eye>
-      <circle className="etx-iris" cx="120" cy="70" r="21">
-        <animate attributeName="cx" values="104;136;120;104" keyTimes="0;0.4;0.7;1" dur="3.6s" repeatCount="indefinite" />
-      </circle>
-      <circle className="etx-pupil" cx="120" cy="70" r="9">
-        <animate attributeName="cx" values="104;136;120;104" keyTimes="0;0.4;0.7;1" dur="3.6s" repeatCount="indefinite" />
-      </circle>
-      <line className="etx-vector" x1="126" y1="64" x2="120" y2="70">
-        <animate attributeName="x2" values="104;136;120;104" keyTimes="0;0.4;0.7;1" dur="3.6s" repeatCount="indefinite" />
-      </line>
-      <circle className="etx-glint" cx="126" cy="64" r="3.2" />
-    </Eye>
-    <g className="etx-cam" transform="translate(22 108)">
-      <rect x="0" y="-9" width="26" height="18" rx="4" />
-      <circle cx="26" cy="0" r="5" />
-      <line className="etx-cam-beam" x1="30" y1="-2" x2="98" y2="-34" />
-    </g>
-    <text className="etx-label" x="140" y="132">pupil ↔ reflection = gaze</text>
-  </svg>
-);
 
 const SceneCamera = () => {
   const pts = [
@@ -131,17 +110,17 @@ const Uses = () => (
 const STEPS = [
   {
     title: "Invisible light",
-    text: "The glasses shine harmless near-infrared light at each eye. You can't see it, but the cameras can.",
+    text: "His glasses shine harmless near-infrared light at each eye (drawn in red on him). You can't see it, but the cameras can.",
     Figure: IrLight,
   },
   {
     title: "Cameras on the eyes",
-    text: "Tiny cameras film the pupil and the light's reflection on the cornea. The offset between the two tells where the eye is pointing.",
-    Figure: EyeCameras,
+    text: "Live from his eye cameras: the tracker outlines the dark pupil (green) and finds the light's reflections on the cornea (white dots). Their offset tells where he is looking. Move your pointer or finger to see it change.",
+    Figure: EyeCameraFeed,
   },
   {
     title: "What you see, and where you look",
-    text: `A front camera records the scene and the gaze is drawn on top: pauses are fixations (about ${Math.round(params.fixationDurationMs.median / 10) * 10} ms each), jumps between them are saccades.`,
+    text: `The camera on his forehead records the scene and the gaze is drawn on top (the red ray): pauses are fixations (about ${Math.round(params.fixationDurationMs.median / 10) * 10} ms each), jumps between them are saccades.`,
     Figure: SceneCamera,
   },
   {
@@ -236,9 +215,24 @@ const EyeTrackingExplainer = () => {
   const inPage = inline && !!host;
   // In the page flow the card stays put (no layout jumps) and simply pauses
   // while scrolled away; as a floating card it hides with the character.
+  // Light up the matching parts of his glasses for each step.
+  useEffect(() => {
+    if (phase === "waiting") return;
+    const mode: TrackerMode = phase === "playing" ? modeForExplainerStep(step) : "idle";
+    window.dispatchEvent(new CustomEvent(TRACKER_MODE_EVENT, { detail: mode }));
+  }, [phase, step]);
+
   const showCard = phase === "playing" && (inPage || onScreen);
   const showPill = phase === "done" && (inPage || onScreen);
   const isPaused = paused || (inPage && !onScreen);
+
+  // Desktop: while the card plays he turns to face you, so the card sits on
+  // the right and the About text steps back.
+  useEffect(() => {
+    const floating = showCard && !inPage;
+    document.body.classList.toggle("etx-open", floating);
+    return () => document.body.classList.remove("etx-open");
+  }, [showCard, inPage]);
 
   const next = () => {
     if (step >= STEPS.length - 1) setPhase("done");

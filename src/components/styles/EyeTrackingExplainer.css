@@ -5,7 +5,7 @@
    ========================================================================== */
 .etx {
   position: fixed;
-  left: clamp(92px, 7vw, 150px);
+  right: clamp(24px, 5vw, 96px);
   bottom: 30px;
   z-index: 9990;
   width: min(380px, 40vw);
@@ -120,10 +120,12 @@
   animation: etxFadeIn 0.45s ease both;
 }
 
-.etx-figure svg {
+.etx-figure svg,
+.etx-feed {
   display: block;
   width: 100%;
   height: auto;
+  border-radius: 12px;
 }
 
 @keyframes etxFadeIn {
@@ -284,32 +286,6 @@
   to {
     stroke-dashoffset: -14;
   }
-}
-
-.etx-glint {
-  fill: #fff;
-  stroke: #ffb3b3;
-  stroke-width: 1;
-}
-
-.etx-vector {
-  stroke: #61f08b;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-
-.etx-cam rect,
-.etx-cam circle {
-  fill: #1a221c;
-  stroke: #61f08b;
-  stroke-width: 1.4;
-}
-
-.etx-cam-beam {
-  stroke: rgba(97, 240, 139, 0.5);
-  stroke-width: 1.2;
-  stroke-dasharray: 2 4;
-  animation: etxDash 1s linear infinite;
 }
 
 .etx-label {
@@ -482,7 +458,23 @@
   }
 }
 
-/* Small laptops: don't cover the About text */
+/* While the card plays on desktop, the About text steps back */
+.about-me {
+  transition: opacity 0.5s ease;
+}
+
+body.etx-open .about-me {
+  opacity: 0.12;
+}
+
+/* The chat button sits in the same corner: step aside while the card plays */
+body.etx-open .chat-fab-wrap {
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+}
+
+/* Small laptops */
 @media (min-width: 769px) and (max-width: 1024px) {
   .etx {
     width: min(360px, 48vw);
