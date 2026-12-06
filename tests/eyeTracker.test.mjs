@@ -58,3 +58,19 @@ test("one glint per infrared LED, around the cornea", () => {
   const s = feed.pupilState({ x: 0, y: 0 }, 0);
   assert.equal(s.glints.length, feed.LED_COUNT);
 });
+
+test("putting the glasses on comes before powering them up", () => {
+  const wearing = state.visualsFor("wearing");
+  assert.equal(wearing.glasses, true);
+  assert.equal(wearing.led, 0, "LEDs stay dark while he puts them on");
+  assert.ok(state.visualsFor("booting").led > 0, "then the infrared LEDs power up");
+});
+
+test("he faces the viewer while putting the glasses on and while the explainer shows the tracker", () => {
+  for (const mode of ["wearing", "booting", "ir", "cameras", "scene"]) assert.equal(state.visualsFor(mode).focus, 1, mode);
+  for (const mode of ["wearing", "booting", "ir"]) assert.equal(state.visualsFor(mode).look, "viewer", mode);
+  assert.equal(state.visualsFor("cameras").look, "pointer", "the eye-camera step follows the visitor's pointer");
+  assert.equal(state.visualsFor("scene").look, "explore", "looks around so the gaze ray is visible");
+  assert.equal(state.visualsFor("idle").focus, 0, "back to the normal page afterwards");
+  assert.equal(state.visualsFor("idle").look, "pointer");
+});
