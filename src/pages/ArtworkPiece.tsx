@@ -52,6 +52,7 @@ const ArtworkPiece = () => {
         src={embedUrl}
         title="Super tension — interactive gaze"
         allow="fullscreen; autoplay; camera"
+        allowFullScreen
       />
     </div>
   );
