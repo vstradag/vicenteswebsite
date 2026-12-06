@@ -1,6 +1,6 @@
 import { Navigate, useParams } from "react-router-dom";
 import type { ArtworkSlug } from "../data/artworks";
-import { isArtworkSlug } from "../data/artworks";
+import { getArtworkFrameTitle, isArtworkSlug } from "../data/artworks";
 import "./Artwork.css";
 
 /** Production deploy of the static gaze app (Vercel). */
@@ -28,12 +28,18 @@ function resolveSuperficialTensionEmbedUrl(): string {
   return DEFAULT_SUPERFICIAL_TENSION_URL;
 }
 
+/** A piece served from this site's own `public/pieces/<name>/` folder. */
+function sameOriginPiece(name: string): string {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, "") || "";
+  return `${base}/pieces/${name}/index.html`;
+}
+
 function embedUrlForSlug(slug: ArtworkSlug): string {
   switch (slug) {
     case "super-tension":
       return resolveSuperficialTensionEmbedUrl();
-    default:
-      return resolveSuperficialTensionEmbedUrl();
+    case "afterimage":
+      return sameOriginPiece("afterimage");
   }
 }
 
@@ -50,7 +56,7 @@ const ArtworkPiece = () => {
       <iframe
         className="artwork-piece-iframe"
         src={embedUrl}
-        title="Super tension — interactive gaze"
+        title={getArtworkFrameTitle(slug)}
         allow="fullscreen; autoplay; camera"
         allowFullScreen
       />

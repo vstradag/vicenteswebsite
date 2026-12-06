@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Afterimage · after Steina</title>
+    <meta
+      name="description"
+      content="A live camera piece by Vicente Estrada González. The screen plays back the last seconds it saw, delayed, layered and drifting, after the video art of Steina."
+    />
+    <link rel="stylesheet" href="./css/afterimage.css?v=1" />
+  </head>
+  <body>
+    <main class="ai" data-root>
+      <canvas class="ai-screen" data-screen aria-label="The camera picture, delayed and processed"></canvas>
+
+      <section class="ai-intro" data-intro aria-labelledby="ai-title">
+        <p class="ai-intro__kicker">Live camera · after Steina</p>
+        <h1 id="ai-title" class="ai-intro__title">Afterimage</h1>
+        <p class="ai-intro__text">
+          The camera watches whoever stands in front of the screen, and the screen answers late. It keeps the last three
+          seconds and plays them back layered, drifting and keyed, through seven channels built from Steina's tools: time
+          delay, the monitor wall, the scan processor, noise, the mirror sphere and feedback.
+        </p>
+        <p class="ai-intro__privacy">
+          The picture stays in this browser's memory for three seconds. Nothing is recorded or uploaded.
+        </p>
+        <div class="ai-intro__actions">
+          <button type="button" class="ai-btn ai-btn--primary" data-start>Turn on the camera</button>
+          <button type="button" class="ai-btn" data-test>Watch the test signal</button>
+        </div>
+        <p class="ai-intro__msg" data-msg role="status" aria-live="polite"></p>
+        <p class="ai-intro__credit">
+          For Steina (Steina Vasulka, b. 1940), whose retrospective <i>Steina: Playback</i> is at Haus der Kunst, Munich,
+          in 2026.
+        </p>
+      </section>
+
+      <div class="ai-osd" data-osd hidden>
+        <p class="ai-osd__ch" data-osd-ch></p>
+        <p class="ai-osd__name" data-osd-name></p>
+        <p class="ai-osd__nod" data-osd-nod></p>
+      </div>
+      <p class="ai-mode" data-mode hidden>▶ AUTO</p>
+
+      <nav class="ai-controls" data-controls hidden aria-label="Channels">
+        <button type="button" class="ai-btn" data-act="prev" aria-label="Previous channel">‹ CH</button>
+        <button type="button" class="ai-btn" data-act="next" aria-label="Next channel">CH ›</button>
+        <button type="button" class="ai-btn" data-act="hold" aria-pressed="false">Hold</button>
+        <button type="button" class="ai-btn" data-act="fullscreen">Full screen</button>
+        <button type="button" class="ai-btn" data-act="off">Camera off</button>
+      </nav>
+    </main>
+    <script type="module" src="./js/main.js?v=1"></script>
+  </body>
+</html>
