@@ -11,7 +11,17 @@ import {
 } from "./utils/mouseUtils";
 import setAnimations from "./utils/animationUtils";
 import { setCharTimeline, killCharTimeline } from "../utils/GsapScroll";
-import { createEyeTrackingGlasses } from "./utils/glasses";
+import gsap from "gsap";
+import { createEyeTrackingGlasses, type EyeTracker } from "./utils/glasses";
+import {
+  approach,
+  TRACKER_MODE_EVENT,
+  visualsFor,
+  type TrackerMode,
+  type TrackerVisuals,
+} from "../../lib/eyeTrackerState";
+import { liveGaze } from "../../lib/gazeState";
+import { characterBounds } from "../../lib/characterBounds";
 import gazeParams from "../../data/gazeParams.json";
 import { CHARACTER_FIRST_SHOW } from "../EyeTrackingExplainer";
 
@@ -72,7 +82,140 @@ const Scene = () => {
     let mixer: THREE.AnimationMixer | null = null;
     let character: THREE.Object3D | null = null;
     let startIntro: (() => void) | null = null;
-    let statusLight: THREE.MeshStandardMaterial | null = null;
+    let tracker: EyeTracker | null = null;
+    // Eye tracker: off until he puts the glasses on; the explainer then asks
+    // for modes (ir → cameras → scene → idle).
+    let trackerMode: TrackerMode = "off";
+    let requestedMode: TrackerMode = "idle";
+    let trackerReady = false;
+    const shown: TrackerVisuals = { ...visualsFor("off") };
+    // Parent of the character: turns him toward the viewer during "focus".
+    const stage = new THREE.Group();
+    const headWorld = new THREE.Vector3();
+    let exploreTarget = { x: 0.85, y: 0.1 };
+    let nextExplore = 0;
+    const onTrackerMode = (e: Event) => {
+      requestedMode = (e as CustomEvent<TrackerMode>).detail;
+      if (trackerReady) trackerMode = requestedMode;
+    };
+    window.addEventListener(TRACKER_MODE_EVENT, onTrackerMode);
+
+    /** He puts the glasses on, then the tracker powers up. */
+    const putOnGlasses = () => {
+      if (!tracker) {
+        window.dispatchEvent(new Event(CHARACTER_FIRST_SHOW));
+        return;
+      }
+      const { rig, restPosition: rest } = tracker;
+      trackerMode = "wearing";
+      gsap.fromTo(rig.position, { x: rest.x, y: rest.y + 2.6, z: rest.z + 1.8 }, { x: rest.x, y: rest.y, z: rest.z, duration: 1.5, ease: "power3.out" });
+      gsap.fromTo(
+        rig.rotation,
+        { x: -0.9 },
+        {
+          x: 0,
+          duration: 1.5,
+          ease: "power3.out",
+          onComplete: () => {
+            trackerMode = "booting";
+            window.setTimeout(() => {
+              trackerReady = true;
+              trackerMode = requestedMode;
+              // The explainer starts once the tracker is running.
+              window.dispatchEvent(new Event(CHARACTER_FIRST_SHOW));
+            }, 1300);
+          },
+        }
+      );
+    };
+
+    const updateTracker = (delta: number, now: number) => {
+      if (!tracker) return;
+      const target = visualsFor(trackerMode);
+      for (const key of ["focus", "led", "irRays", "cameraCones", "glints", "detection", "gazeRay"] as const) {
+        shown[key] = approach(shown[key], target[key], delta, trackerMode === "booting" ? 2.5 : 5);
+      }
+      shown.glasses = target.glasses;
+      shown.look = target.look;
+      tracker.apply(shown, now, camera.position);
+    };
+
+    /**
+     * Focus: he turns to face the viewer and the camera moves in on his head
+     * (a view-offset zoom around the head, so the scroll timelines that move
+     * the camera keep working).
+     */
+    const applyFocus = () => {
+      if (!character || !headBone) return;
+      const f = shown.focus;
+      stage.rotation.y = -character.rotation.y * f;
+      if (f < 0.01) {
+        if (camera.view?.enabled) camera.clearViewOffset();
+        return;
+      }
+      const w = container.width;
+      const h = container.height;
+      camera.clearViewOffset();
+      headBone.getWorldPosition(headWorld);
+      headWorld.project(camera);
+      const px = (headWorld.x * 0.5 + 0.5) * w;
+      const py = (-headWorld.y * 0.5 + 0.5) * h;
+      const zoom = 1 + f * (isDesktop ? 0.3 : 1.15);
+      // Desktop: zoom around the head where it is; phones: bring it to the
+      // centre (the head bone sits at the jaw, so aim it below the middle).
+      const tx = isDesktop ? px : w * 0.5;
+      const ty = isDesktop ? py : h * 0.64;
+      const k = isDesktop ? 1 : f;
+      const ax = px + (tx - px) * k;
+      const ay = py + (ty - py) * k;
+      camera.setViewOffset(w, h, px - ax / zoom, py - ay / zoom, w / zoom, h / zoom);
+    };
+
+    // Corners of a box around his head and upper body, relative to the head
+    // bone (which sits at the jaw), in world units.
+    const BODY_BOX = { left: -2.1, right: 2.1, top: 2.6, bottom: -7.5, near: 1.6, far: -1.6 };
+    const corner = new THREE.Vector3();
+
+    /** Publish where he is on screen, so floating UI can keep clear of him. */
+    const publishBounds = () => {
+      if (!headBone) return;
+      headBone.getWorldPosition(headWorld);
+      const canvasRect = renderer.domElement.getBoundingClientRect();
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const dx of [BODY_BOX.left, BODY_BOX.right])
+        for (const dy of [BODY_BOX.top, BODY_BOX.bottom])
+          for (const dz of [BODY_BOX.near, BODY_BOX.far]) {
+            corner.set(headWorld.x + dx, headWorld.y + dy, headWorld.z + dz).project(camera);
+            const sx = canvasRect.left + (corner.x * 0.5 + 0.5) * canvasRect.width;
+            const sy = canvasRect.top + (-corner.y * 0.5 + 0.5) * canvasRect.height;
+            minX = Math.min(minX, sx); maxX = Math.max(maxX, sx);
+            minY = Math.min(minY, sy); maxY = Math.max(maxY, sy);
+          }
+      const x = Math.max(canvasRect.left, minX);
+      const y = Math.max(canvasRect.top, minY);
+      characterBounds.rect = {
+        x,
+        y,
+        w: Math.max(0, Math.min(canvasRect.right, maxX) - x),
+        h: Math.max(0, Math.min(canvasRect.bottom, maxY) - y),
+      };
+      characterBounds.visible = true;
+    };
+
+    /** Where his head points, depending on what the tracker is showing. */
+    const headTarget = (now: number, pointer: { x: number; y: number }) => {
+      if (shown.look === "viewer") {
+        return { x: Math.sin(now / 1700) * 0.12, y: 0.12 + Math.sin(now / 2300) * 0.06 };
+      }
+      if (shown.look === "explore") {
+        if (now > nextExplore) {
+          exploreTarget = { x: 0.55 + Math.random() * 0.45, y: -0.1 + Math.random() * 0.35 };
+          nextExplore = now + sampleFixationMs() * 2.2;
+        }
+        return exploreTarget;
+      }
+      return pointer;
+    };
     let introPlayed = false;
     let inView = isDesktop;
 
@@ -113,11 +256,11 @@ const Scene = () => {
         // Equip the eye-tracking glasses (built in bind-pose coordinates).
         if (headBone) {
           character.updateMatrixWorld(true);
-          const glasses = createEyeTrackingGlasses();
-          headBone.attach(glasses.group);
-          statusLight = glasses.statusMaterial;
+          tracker = createEyeTrackingGlasses();
+          headBone.attach(tracker.group);
         }
-        scene.add(character);
+        stage.add(character);
+        scene.add(stage);
         screenLight = character.getObjectByName("screenlight") || null;
         setCharTimeline(character, camera);
         window.addEventListener("resize", onResize);
@@ -180,15 +323,17 @@ const Scene = () => {
       frameId = requestAnimationFrame(animate);
       const delta = clock.getDelta();
       if (mixer) mixer.update(delta);
-      if (!character || !isShown()) return;
+      if (!character || !isShown()) {
+        characterBounds.visible = false;
+        return;
+      }
 
       // First time the character comes on stage: lights up and say hello.
       if (!introPlayed && startIntro) {
         introPlayed = true;
-        // Let the explainer know the character (with its glasses) is on stage.
-        window.setTimeout(() => window.dispatchEvent(new Event(CHARACTER_FIRST_SHOW)), 900);
         light.turnOnLights();
         startIntro();
+        window.setTimeout(putOnGlasses, 700);
       }
       if (headBone) {
         const now = performance.now();
@@ -202,7 +347,13 @@ const Scene = () => {
           target = idleTarget;
           lerp = { x: 0.12, y: 0.12 };
         }
-        if (statusLight) statusLight.emissiveIntensity = 1.4 + Math.sin(now / 260) * 1.1;
+        updateTracker(delta, now);
+        if (shown.look !== "pointer") {
+          target = headTarget(now, target);
+          lerp = { x: 0.1, y: 0.1 };
+        }
+        liveGaze.x = target.x;
+        liveGaze.y = target.y;
         handleHeadRotation(
           headBone,
           target.x,
@@ -213,14 +364,19 @@ const Scene = () => {
           isInteractive()
         );
         light.setPointLight(screenLight);
+        applyFocus();
       }
       renderer.render(scene, camera);
+      publishBounds();
     };
     animate();
 
     return () => {
       disposed = true;
+      characterBounds.visible = false;
       cancelAnimationFrame(frameId);
+      window.removeEventListener(TRACKER_MODE_EVENT, onTrackerMode);
+      if (tracker) gsap.killTweensOf([tracker.rig.position, tracker.rig.rotation]);
       killCharTimeline();
       visibility.disconnect();
       resizeObserver.disconnect();
