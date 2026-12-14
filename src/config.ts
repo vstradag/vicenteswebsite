@@ -8,7 +8,9 @@ export const config = {
     social: {
         github: "vstradag",
         email: "vicente.estrada.go@gmail.com",
-        location: "Sydney, Australia"
+        location: "Sydney, Australia",
+        /** Used for the date on the entry, so it is the date where Vicente is. */
+        timeZone: "Australia/Sydney"
     },
     scholar: {
         url: "https://scholar.google.com/citations?user=0YSmKi4AAAAJ&hl=en"
