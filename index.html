@@ -46,16 +46,8 @@
       href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap"
     />
 
-    <!-- The portrait is the hero: fetch it with the HTML -->
-    <link
-      rel="preload"
-      as="image"
-      type="image/webp"
-      href="/images/portrait/vicente-800.webp"
-      imagesrcset="/images/portrait/vicente-480.webp 480w, /images/portrait/vicente-800.webp 800w, /images/portrait/vicente-973.webp 973w"
-      imagesizes="(max-width: 768px) 100vw, (max-width: 1400px) 60vw, 973px"
-      fetchpriority="high"
-    />
+    <!-- The entry film's poster paints first: fetch it with the HTML -->
+    <link rel="preload" as="image" type="image/jpeg" href="/videos/entry/passing-glance-poster.jpg" fetchpriority="high" />
 
     <script type="application/ld+json">
       {

@@ -97,8 +97,7 @@ export function setCharTimeline(character: THREE.Object3D | null, camera: THREE.
     // Portrait out, character in.
     .fromTo(".character-model", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "none" }, 0.25)
     .to(".landing-container", { opacity: 0, duration: 0.4 }, 0)
-    .to(".landing-container", { y: "40%", duration: 0.8 }, 0)
-    .fromTo(".about-me", { y: "-50%" }, { y: "0%" }, 0);
+    .to(".landing-container", { y: "40%", duration: 0.8 }, 0);
 
   const tl2 = gsap.timeline({
     scrollTrigger: {

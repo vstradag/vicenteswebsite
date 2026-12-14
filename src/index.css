@@ -16,6 +16,12 @@
   accent-color: #61f08b;
   --accentColor: #61f08b;
   --backgroundColor: #030704;
+  /* Entry palette, after the entry film (docs/entry-film/SCRIPT.md) */
+  --ink: #181818;
+  --slate: #3d464b;
+  --oxblood: #8a2f2a;
+  --camel: #b08a5e;
+  --cream: #efe9df;
   --vh: 100vh;
   --vh: 100svh;
 }
@@ -215,7 +221,7 @@ html.lenis body {
 canvas,
 .header,
 .mobile-menu,
-.hero-photo,
+.entry-film,
 .scholar-stats {
   user-select: none;
   -webkit-user-select: none;
