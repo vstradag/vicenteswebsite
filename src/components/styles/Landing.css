@@ -218,6 +218,12 @@
   z-index: 12;
   opacity: 0;
   left: 0;
+  transition: visibility 0.4s;
+}
+
+/* No paper fog over the film */
+html.over-film .nav-fade {
+  visibility: hidden;
 }
 
 /* ---------- 3D character (secondary) ---------- */
@@ -230,11 +236,9 @@
   width: 400px;
   height: 400px;
   z-index: 1;
-  background-color: rgba(97, 240, 139, 0.9);
-  box-shadow:
-    inset 66px 35px 85px 0px rgba(10, 110, 43, 0.76),
-    0 0 80px rgba(97, 240, 139, 0.38);
-  filter: blur(50px);
+  /* A soft camel haze behind the character, not a glow. */
+  background-color: color-mix(in srgb, var(--camel) 55%, transparent);
+  filter: blur(60px);
   border-radius: 50%;
   top: 50%;
   left: 50%;
@@ -352,8 +356,7 @@
     width: 260px;
     height: 260px;
     filter: blur(60px);
-    background-color: rgba(97, 240, 139, 0.45);
-    box-shadow: none;
+    background-color: color-mix(in srgb, var(--camel) 40%, transparent);
   }
 
   .character-hover {

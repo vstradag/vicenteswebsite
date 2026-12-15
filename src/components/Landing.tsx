@@ -53,10 +53,28 @@ function EntryFilm({ onStrand }: { onStrand: (strand: StrandId | null) => void }
  */
 const Landing = ({ children }: PropsWithChildren) => {
   const [strand, setStrand] = useState<StrandId | null>(() => strandAt(ENTRY_FILM.shots, 0));
+  const filmBoxRef = useRef<HTMLDivElement>(null);
+
+  // While the film sits under the header, the fixed chrome turns cream
+  // (html.over-film); below it, the page is ink on paper.
+  useEffect(() => {
+    const filmBox = filmBoxRef.current;
+    if (!filmBox) return;
+    const root = document.documentElement;
+    const observer = new IntersectionObserver(
+      ([entry]) => root.classList.toggle("over-film", entry.isIntersecting),
+      { rootMargin: "0px 0px -88% 0px" }
+    );
+    observer.observe(filmBox);
+    return () => {
+      observer.disconnect();
+      root.classList.remove("over-film");
+    };
+  }, []);
 
   return (
     <section className="landing-section" id="landingDiv" aria-label="Introduction">
-      <div className="landing-container">
+      <div ref={filmBoxRef} className="landing-container">
         <EntryFilm onStrand={setStrand} />
 
         <header className="entry-head">
