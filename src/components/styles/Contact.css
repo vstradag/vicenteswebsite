@@ -48,7 +48,7 @@
 }
 a.contact-social {
   font-size: 16px;
-  border-bottom: 1px solid #ccc;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
   margin-bottom: 8px;
 }
 .contact-box h2 {
@@ -156,7 +156,7 @@ a.contact-social {
   margin-top: 4px;
   font-size: 12px !important;
   line-height: 1.5;
-  color: rgba(237, 247, 238, 0.45);
+  color: color-mix(in srgb, var(--ink) 45%, transparent);
 }
 
 @media only screen and (max-width: 768px) {

@@ -36,7 +36,7 @@
   margin: 18px 0 0;
   font-size: 17px;
   line-height: 1.6;
-  color: rgba(237, 247, 238, 0.82);
+  color: color-mix(in srgb, var(--ink) 82%, transparent);
 }
 
 .eyelab-body {
@@ -54,12 +54,10 @@
      the column allows, but never taller than ~78% of the screen. */
   width: min(100%, calc(78vh * var(--ar, 1)));
   justify-self: center;
-  border-radius: 14px;
+  border-radius: 2px;
   overflow: hidden;
-  background: #000;
-  box-shadow:
-    0 0 0 1px rgba(97, 240, 139, 0.18),
-    0 30px 80px rgba(0, 0, 0, 0.55);
+  background: var(--ink);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);
 }
 
 .eyelab-stage img,
@@ -100,10 +98,10 @@
 
 .eyelab-path polyline {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.85);
+  stroke: color-mix(in srgb, var(--cream) 90%, transparent);
   stroke-width: 2;
   vector-effect: non-scaling-stroke;
-  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.8));
+  filter: drop-shadow(0 0 1px color-mix(in srgb, var(--ink) 80%, transparent));
 }
 
 .eyelab-fixations {
@@ -123,12 +121,12 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: rgba(97, 240, 139, 0.3);
-  border: 2px solid #61f08b;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
-  color: #031006;
+  background: color-mix(in srgb, var(--accentColor) 30%, transparent);
+  border: 2px solid var(--accentColor);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent);
+  color: var(--cream);
   font: 700 11px/1 "Geist", sans-serif;
-  text-shadow: 0 0 2px rgba(255, 255, 255, 0.7);
+  text-shadow: 0 0 2px color-mix(in srgb, var(--ink) 70%, transparent);
   animation: eyelabFixIn 0.25s ease-out both;
 }
 
@@ -148,7 +146,7 @@
   margin: -17px 0 0 -17px;
   border-radius: 50%;
   border: 3px solid #ff3b3b;
-  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35), 0 0 18px rgba(255, 59, 59, 0.55);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 35%, transparent);
   pointer-events: none;
   transition: transform 0.12s ease;
 }
@@ -178,14 +176,14 @@
   justify-content: space-between;
   font: 600 12px/1 "Geist", ui-monospace, monospace;
   letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.95);
+  color: var(--cream);
   pointer-events: none;
 }
 
 .eyelab-hud > span {
   padding: 5px 8px;
-  border-radius: 6px;
-  background: rgba(0, 0, 0, 0.55);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--ink) 62%, transparent);
   backdrop-filter: blur(4px);
   font-variant-numeric: tabular-nums;
 }
@@ -196,7 +194,7 @@
 }
 
 .eyelab-rec.is-done {
-  color: rgba(255, 255, 255, 0.8);
+  color: color-mix(in srgb, var(--cream) 80%, transparent);
   animation: none;
 }
 
@@ -222,10 +220,10 @@
   display: grid;
   gap: 6px;
   padding: 6px;
-  border-radius: 12px;
-  border: 1px solid rgba(237, 247, 238, 0.12);
-  background: rgba(255, 255, 255, 0.02);
-  color: rgba(237, 247, 238, 0.75);
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  background: color-mix(in srgb, var(--ink) 2%, transparent);
+  color: color-mix(in srgb, var(--ink) 75%, transparent);
   font: 500 12px/1.3 "Geist", sans-serif;
   text-align: left;
   cursor: pointer;
@@ -236,14 +234,14 @@
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: var(--radius);
   display: block;
 }
 
 .eyelab-thumb.is-active,
 .eyelab-thumb:hover {
-  border-color: rgba(97, 240, 139, 0.6);
-  color: #edf7ee;
+  border-color: color-mix(in srgb, var(--accentColor) 60%, transparent);
+  color: var(--ink);
 }
 
 .eyelab-toggles {
@@ -254,18 +252,18 @@
 .eyelab-seg {
   display: flex;
   padding: 4px;
-  border-radius: 999px;
-  border: 1px solid rgba(237, 247, 238, 0.12);
-  background: rgba(255, 255, 255, 0.02);
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  background: color-mix(in srgb, var(--ink) 2%, transparent);
 }
 
 .eyelab-seg button {
   flex: 1;
   padding: 9px 12px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: none;
-  color: rgba(237, 247, 238, 0.7);
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
   font: 600 13px/1 "Geist", sans-serif;
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease;
@@ -279,7 +277,7 @@
 
 .eyelab-seg button[aria-pressed="true"] {
   background: var(--accentColor);
-  color: #031006;
+  color: var(--cream);
 }
 
 .eyelab-stats {
@@ -291,9 +289,9 @@
 
 .eyelab-stats div {
   padding: 14px 12px;
-  border-radius: 12px;
-  border: 1px solid rgba(237, 247, 238, 0.1);
-  background: rgba(255, 255, 255, 0.02);
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  background: color-mix(in srgb, var(--ink) 2%, transparent);
 }
 
 .eyelab-stats dd {
@@ -307,22 +305,22 @@
 .eyelab-stats dt {
   margin-top: 4px;
   font-size: 12px;
-  color: rgba(237, 247, 238, 0.6);
+  color: color-mix(in srgb, var(--ink) 60%, transparent);
 }
 
 .eyelab-replay {
   justify-self: start;
   padding: 10px 18px;
-  border-radius: 999px;
-  border: 1px solid rgba(97, 240, 139, 0.45);
-  background: rgba(97, 240, 139, 0.08);
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--accentColor) 45%, transparent);
+  background: color-mix(in srgb, var(--accentColor) 8%, transparent);
   color: var(--accentColor);
   font: 600 13px/1 "Geist", sans-serif;
   cursor: pointer;
 }
 
 .eyelab-replay:hover {
-  background: rgba(97, 240, 139, 0.16);
+  background: color-mix(in srgb, var(--accentColor) 16%, transparent);
 }
 
 .eyelab-caption {
@@ -330,12 +328,12 @@
   gap: 6px;
   font-size: 14px;
   line-height: 1.5;
-  color: rgba(237, 247, 238, 0.85);
+  color: color-mix(in srgb, var(--ink) 85%, transparent);
 }
 
 .eyelab-credit {
   font-size: 12px;
-  color: rgba(237, 247, 238, 0.55);
+  color: color-mix(in srgb, var(--ink) 55%, transparent);
 }
 
 .eyelab-caption a {
@@ -347,7 +345,7 @@
   margin: 0;
   font-size: 12px;
   line-height: 1.55;
-  color: rgba(237, 247, 238, 0.5);
+  color: color-mix(in srgb, var(--ink) 50%, transparent);
 }
 
 @media (max-width: 1024px) {

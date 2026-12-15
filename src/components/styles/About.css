@@ -8,9 +8,9 @@
   height: auto;
   width: var(--cWidth);
   margin: auto;
-  --about-ink: #edf7ee;
-  --about-dim: rgba(237, 247, 238, 0.6);
-  --about-rule: rgba(97, 240, 139, 0.18);
+  --about-ink: var(--ink);
+  --about-dim: color-mix(in srgb, var(--ink) 60%, transparent);
+  --about-rule: color-mix(in srgb, var(--accentColor) 18%, transparent);
   --about-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
@@ -43,7 +43,7 @@
   font: 500 10px/1.4 var(--about-mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(237, 247, 238, 0.42);
+  color: color-mix(in srgb, var(--ink) 42%, transparent);
 }
 
 .about-hint--touch {
@@ -121,7 +121,7 @@
 .about-q__btn:focus-visible {
   outline: 2px solid var(--accentColor);
   outline-offset: 4px;
-  border-radius: 6px;
+  border-radius: var(--radius);
 }
 
 .about-q.is-dim .about-q__btn {
@@ -157,7 +157,7 @@
 }
 
 .about-q__ring-track {
-  stroke: rgba(97, 240, 139, 0.22);
+  stroke: color-mix(in srgb, var(--accentColor) 22%, transparent);
 }
 
 .about-q__ring-fill {
@@ -165,7 +165,7 @@
   stroke-linecap: round;
   stroke-dasharray: 100;
   stroke-dashoffset: 100;
-  filter: drop-shadow(0 0 4px rgba(97, 240, 139, 0.6));
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accentColor) 60%, transparent));
 }
 
 .about-q.is-dwelling .about-q__ring-fill {
@@ -315,7 +315,7 @@
   margin: -13px 0 0 -13px;
   border: 1.5px solid var(--accentColor);
   border-radius: 50%;
-  box-shadow: 0 0 14px rgba(97, 240, 139, 0.55), inset 0 0 8px rgba(97, 240, 139, 0.35);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accentColor) 55%, transparent), inset 0 0 8px color-mix(in srgb, var(--accentColor) 35%, transparent);
   opacity: 0;
   pointer-events: none;
   transition: transform 0.045s linear, opacity 0.35s ease;
@@ -333,8 +333,8 @@
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
-  background: #000;
-  border-radius: 10px;
+  background: var(--ink);
+  border-radius: var(--radius);
 }
 
 .about-q__media figcaption {
@@ -359,14 +359,14 @@
   line-height: 1.2;
   color: var(--accentColor);
   text-decoration: none;
-  border: 1px solid rgba(97, 240, 139, 0.35);
-  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accentColor) 35%, transparent);
+  border-radius: var(--radius);
   transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 .about-q__links a:hover,
 .about-q__links a:focus-visible {
-  color: #031207;
+  color: var(--cream);
   background: var(--accentColor);
   border-color: var(--accentColor);
   outline: none;

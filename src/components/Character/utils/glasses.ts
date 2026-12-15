@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { LED_COUNT } from "../../../lib/eyeCameraFeed";
 import type { TrackerVisuals } from "../../../lib/eyeTrackerState";
+import { PALETTE } from "../../../lib/palette";
 
 /**
  * A wearable eye tracker for the character, built in the character's
@@ -34,7 +35,7 @@ export type EyeTracker = {
   apply: (v: TrackerVisuals, timeMs: number, viewer: THREE.Vector3) => void;
 };
 
-const glow = (color: number) =>
+const glow = (color: THREE.ColorRepresentation) =>
   new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
 
 export function createEyeTrackingGlasses(): EyeTracker {
@@ -53,9 +54,9 @@ export function createEyeTrackingGlasses(): EyeTracker {
   const lens = new THREE.MeshStandardMaterial({ color: 0xcfeedd, transparent: true, opacity: 0.12, roughness: 0.05, metalness: 0.2, depthWrite: false });
   const glass = new THREE.MeshStandardMaterial({ color: 0x030303, roughness: 0.08, metalness: 0.8 });
   const ledMat = new THREE.MeshStandardMaterial({ color: 0x2a0606, emissive: IR, emissiveIntensity: 0 });
-  const status = new THREE.MeshStandardMaterial({ color: 0x0a3015, emissive: 0x61f08b, emissiveIntensity: 0 });
+  const status = new THREE.MeshStandardMaterial({ color: 0x2a1f12, emissive: PALETTE.detection, emissiveIntensity: 0 });
   const fades: Fade[] = [];
-  const fading = (key: Fade["key"], color: number, max: number) => {
+  const fading = (key: Fade["key"], color: THREE.ColorRepresentation, max: number) => {
     const m = glow(color);
     fades.push({ material: m, max, key });
     return m;
@@ -70,7 +71,7 @@ export function createEyeTrackingGlasses(): EyeTracker {
   const rayMat = fading("irRays", IR, 0.4);
   const coneMat = fading("cameraCones", 0xff5566, 0.16);
   const glintMat = fading("glints", 0xffffff, 1);
-  const detectMat = fading("detection", 0x61f08b, 0.95);
+  const detectMat = fading("detection", PALETTE.detection, 0.95);
   // The cartoon eyes sit in front of any lens-plane overlay, so the pupil
   // outline and glints draw on top; `apply` fades them out unless we see
   // the eyes from the front, so they never show through the head.
