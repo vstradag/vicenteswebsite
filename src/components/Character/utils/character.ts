@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { DRACOLoader, GLTF, GLTFLoader } from "three-stdlib";
 import { decryptFile } from "./decrypt";
+import { PALETTE } from "../../../lib/palette";
 
 const setCharacter = (
   renderer: THREE.WebGLRenderer,
@@ -31,10 +32,10 @@ const setCharacter = (
         const material = mesh.material as THREE.MeshStandardMaterial;
         material.precision = "mediump";
 
-        // The GLB ships with a reflective HDR setup and an internal
-        // "screenlight" emissive mesh. Re-tint both in code so the character
-        // follows the site's green palette instead of the original magenta.
-        if ("envMapIntensity" in material) material.envMapIntensity = 0.08;
+        // The GLB ships with an internal "screenlight" emissive mesh and a
+        // violet baked floor shadow. Re-tint both in code so the scene follows
+        // the site's palette instead of the original magenta.
+        if (mesh.name === "ground") material.color.setRGB(1, 1, 0.66); // violet shadow -> warm grey
 
         const materialName = material.name?.toLowerCase() ?? "";
         const meshName = mesh.name?.toLowerCase() ?? "";
@@ -46,8 +47,8 @@ const setCharacter = (
           // Keep this mesh as an invisible anchor for lighting; the geometry
           // itself renders as a stray white square.
           mesh.visible = false;
-          material.color = new THREE.Color(0x61f08b);
-          material.emissive = new THREE.Color(0x61f08b);
+          material.color = new THREE.Color(PALETTE.camel);
+          material.emissive = new THREE.Color(PALETTE.camel);
           material.emissiveIntensity = 2.4;
           material.map = null;
           material.emissiveMap = null;

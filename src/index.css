@@ -4,8 +4,8 @@
   font-optical-sizing: auto;
   font-style: normal;
   line-height: 1.5;
-  color-scheme: dark;
-  color: #edf7ee;
+  color-scheme: light;
+  color: var(--ink);
   background-color: var(--backgroundColor);
 
   font-synthesis: none;
@@ -13,15 +13,20 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
-  accent-color: #61f08b;
-  --accentColor: #61f08b;
-  --backgroundColor: #030704;
-  /* Entry palette, after the entry film (docs/entry-film/SCRIPT.md) */
+  /* Palette, after the entry film (docs/entry-film/SCRIPT.md):
+     ink on paper, oxblood for what is live, slate for what is secondary. */
   --ink: #181818;
   --slate: #3d464b;
   --oxblood: #8a2f2a;
   --camel: #b08a5e;
   --cream: #efe9df;
+  --paper: #f4f1eb;
+  --paper-deep: #e8e2d7;
+  /* Square corners and hairlines, like a printed page */
+  --radius: 2px;
+  --accentColor: var(--oxblood);
+  --backgroundColor: var(--paper);
+  accent-color: var(--oxblood);
   --vh: 100vh;
   --vh: 100svh;
 }
@@ -131,68 +136,12 @@ body {
   flex-wrap: nowrap;
 }
 
-.techstack {
-  width: 100%;
-  position: relative;
-  height: var(--vh);
-  min-height: 100vh;
-  margin: 0 auto;
-  margin-top: 0;
-  margin-bottom: 0;
-  padding-top: 150px;
-  padding-bottom: 150px;
-  background: linear-gradient(180deg, rgba(3, 7, 4, 0.95) 0%, rgba(1, 2, 1, 0.99) 100%);
-  background-color: var(--backgroundColor);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.techstack::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background:
-    radial-gradient(circle at 20% 50%, rgba(97, 240, 139, 0.14) 0%, transparent 50%),
-    radial-gradient(circle at 80% 50%, rgba(41, 173, 89, 0.12) 0%, transparent 50%);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.techstack>* {
-  position: relative;
-  z-index: 1;
-}
-
-.techstack h2 {
-  font-size: 80px;
-  text-align: center;
-  position: absolute;
-  width: 100%;
-  top: 150px;
-  left: 0;
-  font-weight: 400;
-  text-transform: uppercase;
-  z-index: 3;
-  margin: 0;
-}
-
 @media screen and (min-width: 768px) {
   body {
     --cWidth: 94%;
   }
 }
 
-@media screen and (max-width: 900px) {
-  .techstack h2 {
-    font-size: 40px;
-  }
-}
 /* Lenis smooth scrolling (recommended base styles) */
 html.lenis,
 html.lenis body {
@@ -205,7 +154,7 @@ html.lenis body {
   overflow: clip;
 }
 
-/* Keyboard focus that is visible on the dark background */
+/* Keyboard focus that is visible on paper and on the film */
 :focus-visible {
   outline: 2px solid var(--accentColor);
   outline-offset: 3px;
@@ -213,8 +162,8 @@ html.lenis body {
 }
 
 ::selection {
-  background: rgba(97, 240, 139, 0.35);
-  color: #fff;
+  background: var(--oxblood);
+  color: var(--cream);
 }
 
 /* Decorative/interactive surfaces should not get text-selected by drags */
@@ -239,15 +188,15 @@ canvas,
   top: -60px;
   z-index: 100000;
   padding: 10px 16px;
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--accentColor);
-  color: #031006;
+  color: var(--cream);
   font-weight: 600;
   transition: top 0.2s ease;
 }
 .skip-link:focus {
   top: 16px;
-  color: #031006;
+  color: var(--cream);
 }
 
 @media (prefers-reduced-motion: reduce) {
