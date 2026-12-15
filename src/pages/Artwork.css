@@ -1,7 +1,7 @@
 /* /artwork index */
 .artwork-page--index .artwork-index-lead {
   font-size: 16px !important;
-  color: rgba(255, 255, 255, 0.55) !important;
+  color: color-mix(in srgb, var(--ink) 55%, transparent) !important;
   max-width: 480px;
   margin: 16px auto 32px !important;
   line-height: 1.6 !important;
@@ -28,7 +28,7 @@
 
 .artwork-index-link:hover {
   border-bottom-color: var(--accentColor);
-  color: #fff;
+  color: var(--ink);
 }
 
 /* Fullscreen piece: /artwork/:slug */
@@ -37,7 +37,7 @@
   inset: 0;
   margin: 0;
   padding: 0;
-  background: #000;
+  background: var(--ink);
   z-index: 1;
 }
 

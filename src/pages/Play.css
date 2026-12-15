@@ -14,64 +14,8 @@ body:has(.play-page) {
   position: relative;
 }
 
-/* Glowing orbs like home page */
-.play-page::before {
-  content: '';
-  position: fixed;
-  top: -150px;
-  left: -150px;
-  width: 300px;
-  height: 300px;
-  background-color: #fb8dff;
-  box-shadow: inset -50px 40px 50px rgba(84, 0, 255, 0.6);
-  filter: blur(60px);
-  border-radius: 50%;
-  opacity: 0.6;
-  animation: floatOrb1 8s ease-in-out infinite;
-  pointer-events: none;
-  z-index: 0;
-}
 
-.play-page::after {
-  content: '';
-  position: fixed;
-  bottom: -100px;
-  right: -100px;
-  width: 250px;
-  height: 250px;
-  background-color: #c2a4ff;
-  box-shadow: inset -30px 30px 40px rgba(84, 0, 255, 0.5);
-  filter: blur(70px);
-  border-radius: 50%;
-  opacity: 0.4;
-  animation: floatOrb2 10s ease-in-out infinite;
-  pointer-events: none;
-  z-index: 0;
-}
 
-@keyframes floatOrb1 {
-
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-
-  50% {
-    transform: translate(30px, 20px) scale(1.1);
-  }
-}
-
-@keyframes floatOrb2 {
-
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-
-  50% {
-    transform: translate(-20px, -30px) scale(1.05);
-  }
-}
 
 .play-header {
   width: 100%;
@@ -88,13 +32,13 @@ body:has(.play-page) {
   font-size: 14px;
   transition: all 0.3s ease;
   padding: 8px 16px;
-  border: 1px solid rgba(194, 164, 255, 0.3);
-  border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--slate) 30%, transparent);
+  border-radius: var(--radius);
 }
 
 .play-header .back-button:hover {
   background: var(--accentColor);
-  color: #000;
+  color: var(--cream);
 }
 
 /* Chess Container */
@@ -123,10 +67,10 @@ body:has(.play-page) {
   align-items: center;
   gap: 12px;
   padding: 8px 12px;
-  background: rgba(11, 8, 12, 0.8);
+  background: color-mix(in srgb, var(--paper) 80%, transparent);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(194, 164, 255, 0.12);
-  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--slate) 12%, transparent);
+  border-radius: var(--radius);
   width: 100%;
   box-sizing: border-box;
 }
@@ -169,10 +113,10 @@ body:has(.play-page) {
   align-items: center;
   gap: 10px;
   padding: 10px 14px;
-  background: rgba(11, 8, 12, 0.8);
+  background: color-mix(in srgb, var(--paper) 80%, transparent);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(194, 164, 255, 0.15);
-  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--slate) 15%, transparent);
+  border-radius: var(--radius);
   width: 100%;
   box-sizing: border-box;
 }
@@ -180,13 +124,13 @@ body:has(.play-page) {
 .player-avatar {
   width: 32px;
   height: 32px;
-  background: linear-gradient(135deg, rgba(251, 141, 255, 0.2), rgba(194, 164, 255, 0.1));
+  background: color-mix(in srgb, var(--camel) 18%, transparent);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 16px;
-  border: 1px solid rgba(194, 164, 255, 0.2);
+  border: 1px solid color-mix(in srgb, var(--slate) 20%, transparent);
   overflow: hidden;
 }
 
@@ -205,7 +149,7 @@ body:has(.play-page) {
 .player-name {
   font-size: 13px;
   font-weight: 600;
-  color: #fff;
+  color: var(--ink);
 }
 
 .player-rating {
@@ -220,9 +164,9 @@ body:has(.play-page) {
   gap: 2px;
   min-height: 28px;
   padding: 6px 8px;
-  background: rgba(11, 8, 12, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 8px;
+  background: color-mix(in srgb, var(--paper) 60%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 5%, transparent);
+  border-radius: var(--radius);
   width: 100%;
   box-sizing: border-box;
 }
@@ -242,14 +186,9 @@ body:has(.play-page) {
 .chess-board-wrapper {
   position: relative;
   padding: 10px;
-  background: linear-gradient(145deg, rgba(20, 15, 25, 0.95), rgba(11, 8, 12, 0.98));
-  border-radius: 16px;
-  box-shadow:
-    0 0 80px rgba(251, 141, 255, 0.12),
-    0 0 120px rgba(194, 164, 255, 0.08),
-    0 25px 50px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(194, 164, 255, 0.25);
+  background: var(--paper-deep);
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
   flex-shrink: 0;
 }
 
@@ -283,15 +222,15 @@ body:has(.play-page) {
 }
 
 .chess-square.selected {
-  background-color: rgba(251, 141, 255, 0.5) !important;
+  background-color: color-mix(in srgb, var(--camel) 70%, transparent) !important;
 }
 
 .chess-square.last-move {
-  background-color: rgba(194, 164, 255, 0.3) !important;
+  background-color: color-mix(in srgb, var(--slate) 30%, transparent) !important;
 }
 
 .chess-square.in-check {
-  background: radial-gradient(circle at center, #ff4444 0%, transparent 70%) !important;
+  background: radial-gradient(circle at center, var(--oxblood) 0%, transparent 70%) !important;
 }
 
 /* Coordinate Labels */
@@ -337,7 +276,7 @@ body:has(.play-page) {
 .chess-piece svg {
   width: 100%;
   height: 100%;
-  filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.3));
+  filter: drop-shadow(1px 2px 2px color-mix(in srgb, var(--ink) 30%, transparent));
 }
 
 .chess-square:hover .chess-piece {
@@ -349,7 +288,7 @@ body:has(.play-page) {
   position: absolute;
   width: 30%;
   height: 30%;
-  background: rgba(0, 0, 0, 0.15);
+  background: color-mix(in srgb, var(--ink) 15%, transparent);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -358,7 +297,7 @@ body:has(.play-page) {
   width: 100%;
   height: 100%;
   background: transparent;
-  border: 5px solid rgba(0, 0, 0, 0.15);
+  border: 5px solid color-mix(in srgb, var(--ink) 15%, transparent);
   border-radius: 50%;
   box-sizing: border-box;
 }
@@ -366,10 +305,10 @@ body:has(.play-page) {
 /* Game Status */
 .game-status {
   padding: 10px 14px;
-  background: rgba(11, 8, 12, 0.8);
+  background: color-mix(in srgb, var(--paper) 80%, transparent);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(194, 164, 255, 0.15);
-  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--slate) 15%, transparent);
+  border-radius: var(--radius);
   text-align: center;
   width: 100%;
   box-sizing: border-box;
@@ -377,21 +316,21 @@ body:has(.play-page) {
 
 .game-status span {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.7);
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
 }
 
 .game-status span.check {
-  color: #fb8dff;
+  color: var(--oxblood);
   font-weight: 600;
 }
 
 /* Move History */
 .move-history {
   width: 100%;
-  background: rgba(11, 8, 12, 0.8);
+  background: color-mix(in srgb, var(--paper) 80%, transparent);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(194, 164, 255, 0.15);
-  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--slate) 15%, transparent);
+  border-radius: var(--radius);
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -401,8 +340,8 @@ body:has(.play-page) {
   font-size: 12px;
   font-weight: 600;
   color: var(--accentColor);
-  background: rgba(194, 164, 255, 0.08);
-  border-bottom: 1px solid rgba(194, 164, 255, 0.1);
+  background: color-mix(in srgb, var(--slate) 8%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate) 10%, transparent);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -419,17 +358,17 @@ body:has(.play-page) {
 }
 
 .move-history-list::-webkit-scrollbar-track {
-  background: rgba(194, 164, 255, 0.05);
+  background: color-mix(in srgb, var(--slate) 5%, transparent);
   border-radius: 3px;
 }
 
 .move-history-list::-webkit-scrollbar-thumb {
-  background: rgba(194, 164, 255, 0.25);
+  background: color-mix(in srgb, var(--slate) 25%, transparent);
   border-radius: 3px;
 }
 
 .move-history-list::-webkit-scrollbar-thumb:hover {
-  background: rgba(194, 164, 255, 0.4);
+  background: color-mix(in srgb, var(--slate) 40%, transparent);
 }
 
 .move-row {
@@ -440,16 +379,16 @@ body:has(.play-page) {
 }
 
 .move-row:hover {
-  background: rgba(255, 255, 255, 0.03);
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
 }
 
 .move-num {
-  color: rgba(255, 255, 255, 0.4);
+  color: color-mix(in srgb, var(--ink) 40%, transparent);
 }
 
 .move-white,
 .move-black {
-  color: rgba(255, 255, 255, 0.8);
+  color: color-mix(in srgb, var(--ink) 80%, transparent);
   font-family: monospace;
 }
 
@@ -465,17 +404,17 @@ body:has(.play-page) {
   padding: 10px 14px;
   font-size: 12px;
   font-weight: 500;
-  color: #fff;
-  background: rgba(11, 8, 12, 0.8);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--paper) 80%, transparent);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(194, 164, 255, 0.15);
-  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--slate) 15%, transparent);
+  border-radius: var(--radius);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .control-btn:hover {
-  background: rgba(194, 164, 255, 0.15);
+  background: color-mix(in srgb, var(--slate) 15%, transparent);
   border-color: var(--accentColor);
 }
 
@@ -612,17 +551,17 @@ body:has(.play-page) {
   height: 580px;
   display: flex;
   flex-direction: column;
-  background: rgba(11, 8, 12, 0.9);
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(194, 164, 255, 0.15);
-  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--slate) 15%, transparent);
+  border-radius: var(--radius);
   overflow: hidden;
 }
 
 .chat-header {
   padding: 14px 16px;
-  background: rgba(194, 164, 255, 0.08);
-  border-bottom: 1px solid rgba(194, 164, 255, 0.1);
+  background: color-mix(in srgb, var(--slate) 8%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--slate) 10%, transparent);
 }
 
 .chat-title {
@@ -647,18 +586,18 @@ body:has(.play-page) {
 }
 
 .chat-messages::-webkit-scrollbar-track {
-  background: rgba(194, 164, 255, 0.05);
+  background: color-mix(in srgb, var(--slate) 5%, transparent);
 }
 
 .chat-messages::-webkit-scrollbar-thumb {
-  background: rgba(194, 164, 255, 0.2);
+  background: color-mix(in srgb, var(--slate) 20%, transparent);
   border-radius: 3px;
 }
 
 .chat-message {
   max-width: 85%;
   padding: 10px 14px;
-  border-radius: 12px;
+  border-radius: var(--radius);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -666,14 +605,14 @@ body:has(.play-page) {
 .chat-message.user {
   align-self: flex-end;
   background: var(--accentColor);
-  color: #0b080c;
+  color: var(--cream);
   border-bottom-right-radius: 4px;
 }
 
 .chat-message.assistant {
   align-self: flex-start;
-  background: rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.9);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: color-mix(in srgb, var(--ink) 90%, transparent);
   border-bottom-left-radius: 4px;
 }
 
@@ -686,7 +625,7 @@ body:has(.play-page) {
 .message-content.typing span {
   width: 6px;
   height: 6px;
-  background: rgba(255, 255, 255, 0.5);
+  background: color-mix(in srgb, var(--ink) 50%, transparent);
   border-radius: 50%;
   animation: typingDot 1.4s infinite ease-in-out;
 }
@@ -722,17 +661,17 @@ body:has(.play-page) {
   display: flex;
   gap: 8px;
   padding: 12px;
-  background: rgba(0, 0, 0, 0.3);
-  border-top: 1px solid rgba(194, 164, 255, 0.1);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--slate) 10%, transparent);
 }
 
 .chat-input {
   flex: 1;
   padding: 10px 14px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(194, 164, 255, 0.15);
-  border-radius: 8px;
-  color: #fff;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--slate) 15%, transparent);
+  border-radius: var(--radius);
+  color: var(--ink);
   font-size: 13px;
   font-family: inherit;
   outline: none;
@@ -740,7 +679,7 @@ body:has(.play-page) {
 }
 
 .chat-input::placeholder {
-  color: rgba(255, 255, 255, 0.4);
+  color: color-mix(in srgb, var(--ink) 40%, transparent);
 }
 
 .chat-input:focus {
@@ -755,8 +694,8 @@ body:has(.play-page) {
   justify-content: center;
   background: var(--accentColor);
   border: none;
-  border-radius: 8px;
-  color: #0b080c;
+  border-radius: var(--radius);
+  color: var(--cream);
   font-size: 16px;
   cursor: pointer;
   transition: all 0.2s;
@@ -764,7 +703,7 @@ body:has(.play-page) {
 
 .chat-send-btn:hover {
   transform: scale(1.05);
-  box-shadow: 0 0 20px rgba(194, 164, 255, 0.4);
+  opacity: 0.88;
 }
 
 /* Responsive for chat */
