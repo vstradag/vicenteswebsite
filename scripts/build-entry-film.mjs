@@ -11,7 +11,8 @@
  *   - portrait:  720x1280, for phones held upright. Each shot is cropped
  *     around its `focus` (0 = left edge, 1 = right edge of the frame), or
  *     pans from one focus to the other when `focus` is a pair;
- *   - poster:    a still of the first shot.
+ *   - poster:    a still from `posterAt` (a shot index and seconds into it),
+ *     kept off Vicente's own shot.
  *
  * Shot fields: `from` and `length` in seconds; optional `crop` (w:h:x:y) for
  * clips that came back pillarboxed.
@@ -75,9 +76,10 @@ execFileSync(
   { stdio: "inherit" }
 );
 
+const posterTime = film.shots.slice(0, film.posterAt.shot).reduce((t, s) => t + s.length, 0) + film.posterAt.seconds;
 execFileSync(
   "ffmpeg",
-  ["-v", "error", "-y", "-ss", "1.2", "-i", landscape, "-frames:v", "1", "-q:v", "4", join(outDir, film.files.poster)],
+  ["-v", "error", "-y", "-ss", String(posterTime), "-i", landscape, "-frames:v", "1", "-q:v", "4", join(outDir, film.files.poster)],
   { stdio: "inherit" }
 );
 

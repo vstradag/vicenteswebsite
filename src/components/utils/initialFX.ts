@@ -9,9 +9,9 @@ export function initialFX() {
 
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  // The entry fades in quietly: name and date first, then the foot.
+  // The entry fades in quietly: name and cities first, then the foot.
   gsap.fromTo(
-    [".entry-name", ".entry-date"],
+    [".entry-name", ".entry-cities"],
     { opacity: 0, y: 8 },
     { opacity: 1, y: 0, duration: 1.4, ease: "power2.out", stagger: 0.2, delay: 0.2 }
   );

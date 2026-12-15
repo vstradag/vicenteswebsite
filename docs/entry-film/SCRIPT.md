@@ -2,8 +2,9 @@
 
 A silent, looping film for the top of the homepage. About 20 seconds. Sober in
 tone and colour, after the Aimé Leon Dore holiday film: one still room, natural
-light, no music, no voice. The film is about the research, not about Vicente;
-he appears for about a second, once.
+light, no music, no voice. It opens on Vicente for two seconds (his face
+square to the camera for well under one), then gives each line of his research
+a shot and a line of text.
 
 The title borrows from Vicente's salon-hang paper ("Imperfectly and by only a
 passing glance", 2026).
@@ -16,23 +17,24 @@ passing glance", 2026).
 | Light | soft daylight from one side; no coloured light, no glow |
 | Camera | static or a slow dolly; no handheld, no fast cuts |
 | Texture | 35 mm film, fine grain, slightly lifted blacks |
-| People | backs, hands and walking figures; no faces except Vicente's single glance |
+| People | backs, hands and walking figures; no faces except Vicente's opening glance |
 | Sound | none (the video plays muted) |
 
 ## Shots
 
-Hard cuts, 19.3 seconds, looping. The strand index at the foot of the page
-underlines the strand on screen. Fashion is the newest strand: it gets its own
-shot, the only oxblood figure in the film, and a "New" tag in oxblood.
+Hard cuts, 20.1 seconds, looping. Each shot carries one line, shown along the
+foot of the page: it fades in after the cut and out before the next. Fashion
+is the newest line of work: it gets its own shot, the only oxblood figure in
+the film, and a "New" tag in oxblood.
 
-| # | In edit | Strand | Shot |
+| # | In edit | Line | Shot |
 |---|---|---|---|
-| 1 | 0:00–0:04 | Museums | Wide, slow push. A slate-grey gallery hung floor to ceiling in a dense salon hang of gilt frames. One visitor in a camel overcoat stands with their back to us, looking up. |
-| 2 | 0:04–0:07.3 | Eye tracking | Close-up. A hand sets black eye-tracking glasses (cameras at the bridge) on a walnut desk beside an open notebook. |
-| 3 | 0:07.3–0:11.3 | Fashion | A model in a long oxblood overcoat and camel trousers walks slowly across a grey-blue studio, face turned away, one long shadow behind her. |
-| 4 | 0:11.3–0:14.6 | Digital health | Over the shoulder. Hands hold a phone above a kitchen table in a rural Mexican home; the phone frames a plate of food. Late light through a doorway. |
-| 5 | 0:14.6–0:15.8 | (none) | Vicente, from his portrait: red turtleneck, gold glasses, slate wall, gilt frame. He turns from the painting toward us. 1.2 seconds, then cut. |
-| 6 | 0:15.8–0:19.3 | (none) | The empty gallery bench and one gilt frame. Loops back to shot 1. |
+| 1 | 0:00–0:02 | Behavioral and Vision Scientist | Vicente, from his portrait: red turtleneck, gold glasses, slate wall, gilt frame. He turns from the painting toward us. |
+| 2 | 0:02–0:06 | Neuroaesthetics | Wide, slow push. A slate-grey gallery hung floor to ceiling in a dense salon hang of gilt frames. One visitor in a camel overcoat stands with their back to us, looking up. |
+| 3 | 0:06–0:09.3 | Digital Health | Over the shoulder. Hands hold a phone above a kitchen table in a rural Mexican home; the phone frames a plate of food. Late light through a doorway. |
+| 4 | 0:09.3–0:13.3 | The Science of Style (New) | A model in a long oxblood overcoat and camel trousers walks slowly across a grey-blue studio, face turned away, one long shadow behind her. |
+| 5 | 0:13.3–0:16.6 | Eye Tracking | Close-up. A hand sets black eye-tracking glasses (cameras at the bridge) on a walnut desk beside an open notebook. |
+| 6 | 0:16.6–0:20.1 | Slow Looking | The empty gallery bench and one gilt frame, after the slow-looking paper (2025). Loops back to shot 1. |
 
 The cut itself lives in `src/data/entryFilm.json`; the page and the edit
 script both read it.
@@ -40,9 +42,10 @@ script both read it.
 ## Overlay (built in the page, not in the film)
 
 - Centred wordmark: VICENTE ESTRADA GONZALEZ, spaced capitals.
-- Under it, the place and today's date there: "Sydney, Australia | Tuesday, December 15, 2026".
-- At the foot, centred: Behavioral and Vision Scientist, the Scholar numbers,
-  and the strand index (Museums, Eye tracking, Fashion New, Digital health).
+- Under it, the cities Vicente lives and works in: "Mexico City | Sydney | Munich"
+  (`config.social.cities`).
+- At the foot, centred: the line of the shot on screen, then the Scholar
+  numbers. Screen readers get every line at once instead.
 
 ## Generation (ElevenLabs flow "Website entry film — A Passing Glance")
 
@@ -59,7 +62,7 @@ the ones below, each ending on the style line:
 The first fashion take showed the observer's face and doubled the model; the
 first bench take came back pillarboxed and faded to black. Both were redone.
 The fashion and bench clips still came back pillarboxed and are cropped in the
-edit.
+edit (`crop` in the shot list).
 
 The fuller prompts first drafted:
 
@@ -102,16 +105,19 @@ them onto one palette (less saturation, lifted blacks, fine grain) and writes:
 - `passing-glance-1080.mp4`, 1920x1080, about 2 MB;
 - `passing-glance-portrait.mp4`, 720x1280, for phones held upright: each shot
   is cropped around its `focus`, and the fashion shot pans to follow the model;
-- `passing-glance-poster.jpg`, from shot 1.
+- `passing-glance-poster.jpg`, a still from `posterAt` (now the museum shot),
+  never Vicente's shot: a frozen frame would show his face for as long as the
+  visitor looks.
 
-The page shows the poster until the film can play, plays it only while the
-entry is on screen, and shows only the poster when the visitor asks for
-reduced motion.
+The page shows the poster, with its line, until the film can play, plays it
+only while the entry is on screen, and shows only the poster and its line when
+the visitor asks for reduced motion.
 
 ## When Vicente records himself
 
-Shot 5 is the only one to replace: save it as `5-vicente.mp4` with the
-clips, set its `from` and `length` in the shot list, and rerun the script. Film about three seconds, chest up, against
+Shot 1 is the only one to replace: save it as `5-vicente.mp4` with the
+clips, set its `from`, `length` and `focus` in the shot list, and rerun the
+script. Film about three seconds, chest up, against
 a plain grey wall, in daylight from a window to one side: look at something
 off-frame, then glance at the lens. Keep the turtleneck (oxblood or red) so the
 colour thread survives.
