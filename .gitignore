@@ -67,3 +67,7 @@ Vicentes_Portfolio/
 
 # Local tooling
 .claude/
+
+# The entry film and its poster ship with the site (small: ~3.5 MB; see docs/entry-film/SCRIPT.md)
+!public/videos/entry/*.mp4
+!public/videos/entry/*.jpg

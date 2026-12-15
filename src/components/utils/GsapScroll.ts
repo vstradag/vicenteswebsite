@@ -1,6 +1,7 @@
 import type * as THREE from "three";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { PALETTE } from "../../lib/palette";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -61,7 +62,7 @@ export function setCharTimeline(character: THREE.Object3D | null, camera: THREE.
       const material = mesh.material as THREE.MeshStandardMaterial;
       material.transparent = true;
       material.opacity = 0;
-      material.emissive.set("#C8BFFF");
+      material.emissive.set(PALETTE.cream);
       screenFlicker = gsap.timeline({ repeat: -1, repeatRefresh: true }).to(material, {
         emissiveIntensity: () => flickerIntensity * 8,
         duration: () => Math.random() * 0.6,
@@ -97,8 +98,7 @@ export function setCharTimeline(character: THREE.Object3D | null, camera: THREE.
     // Portrait out, character in.
     .fromTo(".character-model", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "none" }, 0.25)
     .to(".landing-container", { opacity: 0, duration: 0.4 }, 0)
-    .to(".landing-container", { y: "40%", duration: 0.8 }, 0)
-    .fromTo(".about-me", { y: "-50%" }, { y: "0%" }, 0);
+    .to(".landing-container", { y: "40%", duration: 0.8 }, 0);
 
   const tl2 = gsap.timeline({
     scrollTrigger: {

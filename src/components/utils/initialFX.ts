@@ -9,21 +9,13 @@ export function initialFX() {
 
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+  // The entry fades in quietly: name and date first, then the foot.
   gsap.fromTo(
-    ".landing-name-line",
-    { opacity: 0, y: 60, filter: "blur(5px)" },
-    { opacity: 1, y: 0, filter: "blur(0px)", duration: 1.1, ease: "power3.inOut", stagger: 0.12, delay: 0.15 }
+    [".entry-name", ".entry-date"],
+    { opacity: 0, y: 8 },
+    { opacity: 1, y: 0, duration: 1.4, ease: "power2.out", stagger: 0.2, delay: 0.2 }
   );
-  gsap.fromTo(
-    ".landing-h2-line",
-    { opacity: 0, y: 36, filter: "blur(5px)" },
-    { opacity: 1, y: 0, filter: "blur(0px)", duration: 1.05, ease: "power3.inOut", stagger: 0.12, delay: 0.3 }
-  );
-  gsap.fromTo(
-    ".scholar-stats-wrapper",
-    { opacity: 0, y: 20 },
-    { opacity: 1, y: 0, duration: 0.9, ease: "power2.out", delay: 0.55 }
-  );
+  gsap.fromTo(".entry-foot", { opacity: 0 }, { opacity: 1, duration: 1.4, ease: "power1.inOut", delay: 0.7 });
   gsap.fromTo(
     [".header", ".icons-section", ".nav-fade"],
     { opacity: 0 },

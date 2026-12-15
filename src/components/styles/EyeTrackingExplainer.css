@@ -13,15 +13,13 @@
   width: min(380px, 40vw);
   padding: 14px 16px 16px;
   box-sizing: border-box;
-  border-radius: 18px;
-  border: 1px solid rgba(97, 240, 139, 0.28);
-  background:
-    radial-gradient(circle at 100% 0%, rgba(97, 240, 139, 0.12), transparent 55%),
-    rgba(5, 11, 7, 0.9);
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  background: color-mix(in srgb, var(--paper) 96%, transparent);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-  color: #edf7ee;
+  box-shadow: 0 18px 44px color-mix(in srgb, var(--ink) 14%, transparent);
+  color: var(--ink);
   opacity: 0;
   visibility: hidden;
   transform: translateY(16px) scale(0.98);
@@ -48,7 +46,7 @@
   height: 3px;
   border-radius: 3px;
   overflow: hidden;
-  background: rgba(237, 247, 238, 0.16);
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
 }
 
 .etx-progress span.is-full {
@@ -103,22 +101,22 @@
   border: 0;
   border-radius: 50%;
   background: none;
-  color: rgba(237, 247, 238, 0.7);
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
 }
 
 .etx-close:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
 
 .etx-figure {
   margin: 6px 0 4px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(237, 247, 238, 0.08);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
   animation: etxFadeIn 0.45s ease both;
 }
 
@@ -127,7 +125,7 @@
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 12px;
+  border-radius: var(--radius);
 }
 
 @keyframes etxFadeIn {
@@ -149,7 +147,7 @@
   min-height: 6.2em; /* four lines, so the card does not jump between steps */
   font-size: 14px;
   line-height: 1.55;
-  color: rgba(237, 247, 238, 0.82);
+  color: color-mix(in srgb, var(--ink) 82%, transparent);
 }
 
 .etx-nav {
@@ -161,10 +159,10 @@
 
 .etx-nav button {
   padding: 8px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(237, 247, 238, 0.2);
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
   background: none;
-  color: rgba(237, 247, 238, 0.8);
+  color: color-mix(in srgb, var(--ink) 80%, transparent);
   font: 600 13px/1 "Geist", sans-serif;
   cursor: pointer;
 }
@@ -177,7 +175,7 @@
 .etx-nav .etx-cta {
   border-color: transparent;
   background: var(--accentColor);
-  color: #031006;
+  color: var(--cream);
 }
 
 /* Replay pill (placed every frame, like the card) */
@@ -190,12 +188,12 @@
   align-items: center;
   gap: 8px;
   padding: 10px 16px;
-  border-radius: 999px;
-  border: 1px solid rgba(97, 240, 139, 0.35);
-  background: rgba(5, 11, 7, 0.85);
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  color: #edf7ee;
+  color: var(--ink);
   font: 600 13px/1 "Geist", sans-serif;
   cursor: pointer;
   opacity: 0;
@@ -216,7 +214,7 @@
 }
 
 .etx-pill:hover {
-  border-color: rgba(97, 240, 139, 0.7);
+  border-color: color-mix(in srgb, var(--accentColor) 70%, transparent);
 }
 
 /* ---------- Illustrations ---------- */
@@ -225,36 +223,36 @@
 }
 
 .etx-eye-white {
-  fill: #e9efe9;
-  stroke: #0b130d;
+  fill: var(--cream);
+  stroke: var(--ink);
   stroke-width: 2;
 }
 
 .etx-iris {
-  fill: #3d7a55;
+  fill: var(--slate);
 }
 
 .etx-pupil {
-  fill: #040705;
+  fill: var(--ink);
 }
 
 .etx-rim {
   fill: none;
-  stroke: #0f1511;
+  stroke: var(--ink);
   stroke-width: 7;
 }
 
 .etx-figure svg .etx-rim {
-  stroke: #2a332d;
+  stroke: var(--slate);
 }
 
 .etx-led-dot {
-  fill: #ff4d4d;
+  fill: var(--oxblood);
 }
 
 .etx-led-wave {
   fill: none;
-  stroke: #ff4d4d;
+  stroke: var(--oxblood);
   stroke-width: 1.5;
   transform-box: fill-box;
   transform-origin: center;
@@ -267,7 +265,7 @@
 }
 
 .etx-ray {
-  stroke: rgba(255, 77, 77, 0.55);
+  stroke: color-mix(in srgb, var(--oxblood) 55%, transparent);
   stroke-width: 1.4;
   stroke-dasharray: 3 4;
   animation: etxDash 1s linear infinite;
@@ -291,7 +289,7 @@
 }
 
 .etx-label {
-  fill: rgba(237, 247, 238, 0.78);
+  fill: color-mix(in srgb, var(--ink) 78%, transparent);
   font-size: 10px;
   text-anchor: middle;
 }
@@ -301,33 +299,33 @@
 }
 
 .etx-frame {
-  fill: #2b4a6b;
-  stroke: #0b130d;
+  fill: var(--slate);
+  stroke: var(--ink);
   stroke-width: 2;
 }
 
 .etx-art-sun {
-  fill: #f3c95a;
+  fill: var(--camel);
 }
 
 .etx-art-hill {
-  fill: #5d8a4e;
+  fill: color-mix(in srgb, var(--slate) 45%, var(--camel));
 }
 
 .etx-art-figure {
-  fill: #c7543f;
+  fill: var(--oxblood);
 }
 
 .etx-scanpath {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.7);
+  stroke: color-mix(in srgb, var(--ink) 70%, transparent);
   stroke-width: 1.5;
   stroke-dasharray: 4 3;
 }
 
 .etx-fixdot {
-  fill: rgba(97, 240, 139, 0.35);
-  stroke: #61f08b;
+  fill: color-mix(in srgb, var(--accentColor) 35%, transparent);
+  stroke: var(--accentColor);
   stroke-width: 1.5;
   opacity: 0;
   animation: etxFixIn 3.6s ease infinite;
@@ -346,12 +344,12 @@
 
 .etx-gaze {
   fill: none;
-  stroke: #ff3b3b;
+  stroke: var(--oxblood);
   stroke-width: 3;
 }
 
 .etx-rec {
-  fill: #ff5a5a;
+  fill: var(--oxblood);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -361,33 +359,33 @@
 .etx-use circle,
 .etx-use path {
   fill: none;
-  stroke: #61f08b;
+  stroke: var(--accentColor);
   stroke-width: 1.6;
 }
 
 .etx-use path:first-of-type {
-  fill: rgba(97, 240, 139, 0.16);
+  fill: color-mix(in srgb, var(--accentColor) 16%, transparent);
 }
 
 .etx-use .etx-use-mural {
-  fill: rgba(243, 201, 90, 0.5);
-  stroke: #f3c95a;
+  fill: color-mix(in srgb, var(--camel) 50%, transparent);
+  stroke: var(--camel);
 }
 
 .etx-use .etx-use-pupil {
-  fill: #61f08b;
+  fill: var(--accentColor);
   transform-box: fill-box;
   transform-origin: center;
   animation: etxPupil 2.4s ease-in-out infinite;
 }
 
 .etx-use .etx-use-target {
-  fill: #ff3b3b;
+  fill: var(--oxblood);
   stroke: none;
 }
 
 .etx-use text {
-  fill: rgba(237, 247, 238, 0.85);
+  fill: color-mix(in srgb, var(--ink) 85%, transparent);
   stroke: none;
   font-size: 9.5px;
   text-anchor: middle;
@@ -419,9 +417,7 @@
   width: calc(100% - 24px);
   max-width: 520px;
   margin: -36px auto 8px;
-  background:
-    radial-gradient(circle at 100% 0%, rgba(97, 240, 139, 0.12), transparent 55%),
-    rgb(6, 12, 8);
+  background: var(--paper);
 }
 
 .etx.etx--inline.is-visible {

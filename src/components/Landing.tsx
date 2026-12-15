@@ -1,65 +1,105 @@
-import { PropsWithChildren } from "react";
+import { PropsWithChildren, useEffect, useRef, useState } from "react";
 import "./styles/Landing.css";
 import { config } from "../config";
 import { ScholarStats } from "./ScholarStats";
-import { getDeveloperNameLines } from "../lib/developerName";
+import { ENTRY_FILM, STRANDS, StrandId, dateLine, strandAt } from "../lib/entryFilm";
 
-const PORTRAIT_SRCSET = [
-  "/images/portrait/vicente-480.webp 480w",
-  "/images/portrait/vicente-800.webp 800w",
-  "/images/portrait/vicente-973.webp 973w",
-].join(", ");
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * Hero. The portrait is the first thing visitors see on every screen size;
- * the 3D character (passed in as children) waits off-stage and takes over
- * once the visitor scrolls into "About".
+ * The film plays muted, only while the entry is on screen. Visitors who ask
+ * for reduced motion get the poster alone.
+ */
+function EntryFilm({ onStrand }: { onStrand: (strand: StrandId | null) => void }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [still] = useState(prefersReducedMotion);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video || still) return;
+    video.muted = true; // iOS only autoplays a video it knows is muted
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) video.play().catch(() => {});
+      else video.pause();
+    });
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [still]);
+
+  return (
+    <video
+      ref={ref}
+      className="entry-film"
+      poster={ENTRY_FILM.poster}
+      muted
+      loop
+      playsInline
+      preload={still ? "none" : "auto"}
+      aria-hidden="true"
+      onTimeUpdate={(e) => onStrand(strandAt(ENTRY_FILM.shots, e.currentTarget.currentTime))}
+    >
+      <source src={ENTRY_FILM.portrait} type="video/mp4" media="(orientation: portrait) and (max-width: 900px)" />
+      <source src={ENTRY_FILM.landscape} type="video/mp4" />
+    </video>
+  );
+}
+
+/**
+ * Entry. A quiet film of the research fills the screen, under the name, the
+ * place and today's date there; the strand index along the foot follows the
+ * film. The 3D character (passed in as children) waits off-stage and takes
+ * over once the visitor scrolls into "About".
  */
 const Landing = ({ children }: PropsWithChildren) => {
-  const { firstLine, secondLine } = getDeveloperNameLines(
-    config.developer.fullName,
-    config.developer.name
-  );
+  const [strand, setStrand] = useState<StrandId | null>(() => strandAt(ENTRY_FILM.shots, 0));
+  const filmBoxRef = useRef<HTMLDivElement>(null);
+
+  // While the film sits under the header, the fixed chrome turns cream
+  // (html.over-film); below it, the page is ink on paper.
+  useEffect(() => {
+    const filmBox = filmBoxRef.current;
+    if (!filmBox) return;
+    const root = document.documentElement;
+    const observer = new IntersectionObserver(
+      ([entry]) => root.classList.toggle("over-film", entry.isIntersecting),
+      { rootMargin: "0px 0px -88% 0px" }
+    );
+    observer.observe(filmBox);
+    return () => {
+      observer.disconnect();
+      root.classList.remove("over-film");
+    };
+  }, []);
 
   return (
     <section className="landing-section" id="landingDiv" aria-label="Introduction">
-      <div className="landing-container">
-        <div className="landing-intro">
-          <h1 className="landing-name">
-            <span className="landing-name-line">{firstLine.toUpperCase()}</span>
-            <span className="landing-name-line">{secondLine.toUpperCase()}</span>
-          </h1>
-          <p className="landing-title landing-title--mobile">
-            <span className="landing-h2-line landing-h2-line--accent">Behavioral and</span>{" "}
-            <span className="landing-h2-line">Vision Scientist</span>
-          </p>
-          <ScholarStats />
+      <div ref={filmBoxRef} className="landing-container">
+        <EntryFilm onStrand={setStrand} />
+
+        <header className="entry-head">
+          <h1 className="entry-name">{config.developer.fullName.toUpperCase()}</h1>
+          <p className="entry-date">{dateLine(new Date(), config.social.location, config.social.timeZone)}</p>
+        </header>
+
+        <div className="entry-foot">
+          <div className="entry-who">
+            <p className="entry-title">{config.developer.title}</p>
+            <ScholarStats />
+          </div>
+          <ol className="entry-strands" aria-label="Research strands">
+            {STRANDS.map((s) => (
+              <li
+                key={s.id}
+                className={`entry-strand${s.isNew ? " entry-strand--new" : ""}`}
+                aria-current={s.id === strand ? "true" : undefined}
+              >
+                {s.label}
+                {s.isNew && <span className="entry-strand-tag">New</span>}
+              </li>
+            ))}
+          </ol>
         </div>
-
-        <figure className="hero-photo">
-          <div className="hero-photo-glow" aria-hidden="true" />
-          <img
-            src="/images/portrait/vicente-800.webp"
-            srcSet={PORTRAIT_SRCSET}
-            sizes="(max-width: 768px) 100vw, (max-width: 1400px) 60vw, 973px"
-            width={973}
-            height={889}
-            alt={`Portrait of ${config.developer.fullName}`}
-            decoding="async"
-            draggable={false}
-          />
-        </figure>
-
-        <div className="landing-info">
-          <h2 className="landing-info-h2 landing-h2-1">
-            <span className="landing-h2-line landing-h2-line--accent">Behavioral and</span>
-            <span className="landing-h2-line">Vision Scientist</span>
-          </h2>
-        </div>
-
-        <a className="landing-scroll-cue" href="#about" aria-label="Scroll to About">
-          <span />
-        </a>
       </div>
       {children}
     </section>

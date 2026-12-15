@@ -1,9 +1,9 @@
 import * as THREE from "three";
-import { RGBELoader } from "three-stdlib";
 import { gsap } from "gsap";
+import { PALETTE } from "../../../lib/palette";
 
 const setLighting = (scene: THREE.Scene) => {
-  const directionalLight = new THREE.DirectionalLight(0xe8ffe8, 0);
+  const directionalLight = new THREE.DirectionalLight(PALETTE.cream, 0);
   directionalLight.intensity = 0;
   directionalLight.position.set(-0.47, -0.32, -1);
   directionalLight.castShadow = true;
@@ -13,7 +13,13 @@ const setLighting = (scene: THREE.Scene) => {
   directionalLight.shadow.camera.far = 50;
   scene.add(directionalLight);
 
-  const pointLight = new THREE.PointLight(0x61f08b, 0, 24, 3);
+  // Soft studio fill in the palette: cream from above, camel from below.
+  // It replaces the HDR environment the model shipped with, whose magenta
+  // highlights clashed with the paper palette.
+  const fill = new THREE.HemisphereLight(PALETTE.cream, PALETTE.camel, 0);
+  scene.add(fill);
+
+  const pointLight = new THREE.PointLight(PALETTE.camel, 0, 24, 3);
   pointLight.position.set(3, 12, 4);
   pointLight.castShadow = true;
   scene.add(pointLight);
@@ -21,15 +27,6 @@ const setLighting = (scene: THREE.Scene) => {
   const screenWorldQuat = new THREE.Quaternion();
   const screenGlowOffset = new THREE.Vector3(0, 0.12, 0.55);
   const screenGlowPos = new THREE.Vector3();
-
-  new RGBELoader()
-    .setPath("/models/")
-    .load("char_enviorment.hdr", function (texture) {
-      texture.mapping = THREE.EquirectangularReflectionMapping;
-      scene.environment = texture;
-      scene.environmentIntensity = 0;
-      scene.environmentRotation.set(5.76, 85.85, 1);
-    });
 
   function setPointLight(screenLight: THREE.Object3D | null) {
     const material = (screenLight as THREE.Mesh | null)?.material as
@@ -48,11 +45,8 @@ const setLighting = (scene: THREE.Scene) => {
   const duration = 2;
   const ease = "power2.inOut";
   function turnOnLights() {
-    gsap.to(scene, {
-      // Keep some HDR reflections for shape, but tone them down because the
-      // bundled environment carries magenta highlights that clash with the
-      // green homepage palette.
-      environmentIntensity: 0.24,
+    gsap.to(fill, {
+      intensity: 1.8,
       duration: duration,
       ease: ease,
     });

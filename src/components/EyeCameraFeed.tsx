@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { pupilState } from "../lib/eyeCameraFeed";
 import { liveGaze } from "../lib/gazeState";
+import { PALETTE } from "../lib/palette";
 
 const W = 240;
 const H = 140;
@@ -38,7 +39,7 @@ function drawEye(ctx: CanvasRenderingContext2D, cx: number, cy: number, w: numbe
     ctx.fill();
   }
   // Detection: fitted pupil ellipse, centre cross, pupil-to-glint vector.
-  ctx.strokeStyle = "#61f08b";
+  ctx.strokeStyle = PALETTE.detection;
   ctx.lineWidth = 1.6;
   ctx.beginPath();
   ctx.ellipse(px, py, s.pupil.rx * r + 3, s.pupil.ry * r + 3, 0, 0, Math.PI * 2);
@@ -81,11 +82,11 @@ const EyeCameraFeed = () => {
       const eyeH = 78;
       const left = drawEye(ctx, 62, 62, eyeW, eyeH, t, 1);
       drawEye(ctx, 178, 62, eyeW, eyeH, t, 1);
-      ctx.fillStyle = "rgba(237,247,238,0.8)";
+      ctx.fillStyle = PALETTE.cream;
       ctx.font = "600 9px Geist, sans-serif";
       ctx.fillText("EYE CAM L · IR", 12, 16);
       ctx.fillText("EYE CAM R · IR", 128, 16);
-      ctx.fillStyle = "#61f08b";
+      ctx.fillStyle = PALETTE.detection;
       ctx.fillText(`pupil ${left.diameterMm.toFixed(1)} mm`, 12, 118);
       ctx.fillText(`gaze x ${liveGaze.x >= 0 ? "+" : ""}${liveGaze.x.toFixed(2)}  y ${liveGaze.y >= 0 ? "+" : ""}${liveGaze.y.toFixed(2)}`, 12, 132);
       ctx.fillStyle = "#ff5a5a";
