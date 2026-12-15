@@ -9,8 +9,8 @@ export const config = {
         github: "vstradag",
         email: "vicente.estrada.go@gmail.com",
         location: "Sydney, Australia",
-        /** Used for the date on the entry, so it is the date where Vicente is. */
-        timeZone: "Australia/Sydney"
+        /** The cities Vicente lives and works in, shown under his name on the entry. */
+        cities: ["Mexico City", "Sydney", "Munich"]
     },
     scholar: {
         url: "https://scholar.google.com/citations?user=0YSmKi4AAAAJ&hl=en"

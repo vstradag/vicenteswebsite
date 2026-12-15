@@ -5,12 +5,13 @@
     "portrait": "passing-glance-portrait.mp4",
     "poster": "passing-glance-poster.jpg"
   },
+  "posterAt": { "shot": 1, "seconds": 1.2 },
   "shots": [
-    { "clip": "1-museums.mp4", "from": 0.4, "length": 4, "strand": "museums", "focus": 0.39 },
-    { "clip": "2-eye-tracking.mp4", "from": 0.2, "length": 3.3, "strand": "eye-tracking", "focus": 0.5 },
-    { "clip": "3-fashion.mp4", "from": 0, "length": 4, "strand": "fashion", "crop": "1480:832:220:190", "focus": [0.4, 0.86] },
-    { "clip": "4-digital-health.mp4", "from": 1, "length": 3.3, "strand": "digital-health", "focus": 0.47 },
-    { "clip": "5-vicente.mp4", "from": 3.3, "length": 1.2, "strand": null, "focus": 0.4 },
-    { "clip": "6-close.mp4", "from": 0.5, "length": 3.5, "strand": null, "focus": 0.5 }
+    { "clip": "5-vicente.mp4", "from": 2.6, "length": 2, "line": "Behavioral and Vision Scientist", "focus": [0.53, 0.47] },
+    { "clip": "1-museums.mp4", "from": 0.4, "length": 4, "line": "Neuroaesthetics", "focus": 0.39 },
+    { "clip": "4-digital-health.mp4", "from": 1, "length": 3.3, "line": "Digital Health", "focus": 0.47 },
+    { "clip": "3-fashion.mp4", "from": 0, "length": 4, "line": "The Science of Style", "isNew": true, "crop": "1480:832:220:190", "focus": [0.4, 0.86] },
+    { "clip": "2-eye-tracking.mp4", "from": 0.2, "length": 3.3, "line": "Eye Tracking", "focus": 0.5 },
+    { "clip": "6-close.mp4", "from": 0.5, "length": 3.5, "line": "Slow Looking", "crop": "1448:814:236:230", "focus": 0.5 }
   ]
 }

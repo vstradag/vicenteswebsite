@@ -2,57 +2,72 @@ import { PropsWithChildren, useEffect, useRef, useState } from "react";
 import "./styles/Landing.css";
 import { config } from "../config";
 import { ScholarStats } from "./ScholarStats";
-import { ENTRY_FILM, STRANDS, StrandId, dateLine, strandAt } from "../lib/entryFilm";
+import { ENTRY_FILM, shotAt } from "../lib/entryFilm";
 
 const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * The film plays muted, only while the entry is on screen. Visitors who ask
- * for reduced motion get the poster alone.
+ * Plays the film muted, only while it is on screen, and keeps its line in
+ * step: the shot's line fades in after each cut and out before the next.
+ * Until the film plays, and for visitors who ask for reduced motion, the
+ * poster stands with its own line.
  */
-function EntryFilm({ onStrand }: { onStrand: (strand: StrandId | null) => void }) {
-  const ref = useRef<HTMLVideoElement>(null);
-  const [still] = useState(prefersReducedMotion);
+function useEntryFilm(still: boolean) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const lineRef = useRef<HTMLParagraphElement>(null);
+  const [index, setIndex] = useState(ENTRY_FILM.posterShot);
 
   useEffect(() => {
-    const video = ref.current;
+    const video = videoRef.current;
     if (!video || still) return;
     video.muted = true; // iOS only autoplays a video it knows is muted
+
+    let frame = 0;
+    let shown = -1;
+    const follow = () => {
+      const now = shotAt(ENTRY_FILM.shots, video.currentTime);
+      if (now.index !== shown) {
+        shown = now.index;
+        setIndex(now.index);
+      }
+      if (lineRef.current) lineRef.current.style.opacity = String(now.opacity);
+      frame = requestAnimationFrame(follow);
+    };
+    const start = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(follow);
+    };
+    const stop = () => cancelAnimationFrame(frame);
+    video.addEventListener("playing", start);
+    video.addEventListener("pause", stop);
+
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) video.play().catch(() => {});
       else video.pause();
     });
     observer.observe(video);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      stop();
+      video.removeEventListener("playing", start);
+      video.removeEventListener("pause", stop);
+    };
   }, [still]);
 
-  return (
-    <video
-      ref={ref}
-      className="entry-film"
-      poster={ENTRY_FILM.poster}
-      muted
-      loop
-      playsInline
-      preload={still ? "none" : "auto"}
-      aria-hidden="true"
-      onTimeUpdate={(e) => onStrand(strandAt(ENTRY_FILM.shots, e.currentTarget.currentTime))}
-    >
-      <source src={ENTRY_FILM.portrait} type="video/mp4" media="(orientation: portrait) and (max-width: 900px)" />
-      <source src={ENTRY_FILM.landscape} type="video/mp4" />
-    </video>
-  );
+  return { videoRef, lineRef, shot: ENTRY_FILM.shots[index] };
 }
 
 /**
- * Entry. A quiet film of the research fills the screen, under the name, the
- * place and today's date there; the strand index along the foot follows the
- * film. The 3D character (passed in as children) waits off-stage and takes
- * over once the visitor scrolls into "About".
+ * Entry. A quiet film of the research fills the screen, under the name and
+ * the cities Vicente works in. It opens on him; each shot after it carries
+ * one line of his research along the foot. The 3D character (passed in as
+ * children) waits off-stage and takes over once the visitor scrolls into
+ * "About".
  */
 const Landing = ({ children }: PropsWithChildren) => {
-  const [strand, setStrand] = useState<StrandId | null>(() => strandAt(ENTRY_FILM.shots, 0));
+  const [still] = useState(prefersReducedMotion);
+  const { videoRef, lineRef, shot } = useEntryFilm(still);
   const filmBoxRef = useRef<HTMLDivElement>(null);
 
   // While the film sits under the header, the fixed chrome turns cream
@@ -75,30 +90,36 @@ const Landing = ({ children }: PropsWithChildren) => {
   return (
     <section className="landing-section" id="landingDiv" aria-label="Introduction">
       <div ref={filmBoxRef} className="landing-container">
-        <EntryFilm onStrand={setStrand} />
+        <video
+          ref={videoRef}
+          className="entry-film"
+          poster={ENTRY_FILM.poster}
+          muted
+          loop
+          playsInline
+          preload={still ? "none" : "auto"}
+          aria-hidden="true"
+        >
+          <source src={ENTRY_FILM.portrait} type="video/mp4" media="(orientation: portrait) and (max-width: 900px)" />
+          <source src={ENTRY_FILM.landscape} type="video/mp4" />
+        </video>
 
         <header className="entry-head">
           <h1 className="entry-name">{config.developer.fullName.toUpperCase()}</h1>
-          <p className="entry-date">{dateLine(new Date(), config.social.location, config.social.timeZone)}</p>
+          <p className="entry-cities">{config.social.cities.join(" | ")}</p>
         </header>
 
         <div className="entry-foot">
-          <div className="entry-who">
-            <p className="entry-title">{config.developer.title}</p>
-            <ScholarStats />
-          </div>
-          <ol className="entry-strands" aria-label="Research strands">
-            {STRANDS.map((s) => (
-              <li
-                key={s.id}
-                className={`entry-strand${s.isNew ? " entry-strand--new" : ""}`}
-                aria-current={s.id === strand ? "true" : undefined}
-              >
-                {s.label}
-                {s.isNew && <span className="entry-strand-tag">New</span>}
-              </li>
+          <p ref={lineRef} className="entry-line" aria-hidden="true">
+            {shot.line}
+            {shot.isNew && <span className="entry-line-tag">New</span>}
+          </p>
+          <ul className="entry-lines" aria-label="Research">
+            {ENTRY_FILM.shots.map((s) => (
+              <li key={s.clip}>{s.line}</li>
             ))}
-          </ol>
+          </ul>
+          <ScholarStats />
         </div>
       </div>
       {children}
